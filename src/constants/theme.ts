@@ -7,20 +7,22 @@ import '@/global.css';
 
 import { Platform } from 'react-native';
 
+import { theme } from '@/theme';
+
 export const Colors = {
   light: {
-    text: '#000000',
-    background: '#ffffff',
-    backgroundElement: '#F0F0F3',
-    backgroundSelected: '#E0E1E6',
-    textSecondary: '#60646C',
+    text: theme.colors.text.primary,
+    background: theme.colors.surface.default,
+    backgroundElement: theme.colors.surface.subtle,
+    backgroundSelected: theme.colors.primary.tint,
+    textSecondary: theme.colors.text.secondary,
   },
   dark: {
-    text: '#ffffff',
-    background: '#000000',
-    backgroundElement: '#212225',
-    backgroundSelected: '#2E3135',
-    textSecondary: '#B0B4BA',
+    text: theme.colors.text.primary,
+    background: theme.colors.surface.default,
+    backgroundElement: theme.colors.surface.subtle,
+    backgroundSelected: theme.colors.primary.tint,
+    textSecondary: theme.colors.text.secondary,
   },
 } as const;
 
@@ -52,46 +54,46 @@ export const Fonts = Platform.select({
 });
 
 export const Spacing = {
-  half: 2,
-  one: 4,
-  two: 8,
-  three: 16,
-  four: 24,
-  five: 32,
-  six: 64,
+  half: theme.spacing[1],
+  one: theme.spacing[1],
+  two: theme.spacing[2],
+  three: theme.spacing[4],
+  four: theme.spacing[6],
+  five: theme.spacing[8],
+  six: theme.spacing[8],
 } as const;
 
 export const BottomTabInset = Platform.select({ ios: 50, android: 80 }) ?? 0;
 export const MaxContentWidth = 800;
 
 export const AppColors = {
-  brand: '#163b2d',
-  primary: '#1e4a38',
-  primaryLight: '#285c3b',
-  accent: '#c5e86c',
-  accentLight: '#e8f3d4',
-  accentSubtle: '#f2f8e7',
-  solar: '#f59e0b',
-  solarSoft: '#fef3c7',
-  solarGold: '#eab308',
-  bg: '#f5f7f3',
-  surface: '#ffffff',
-  surfaceSubtle: '#f9faf8',
-  border: '#dce6d9',
-  borderSubtle: '#eef3ec',
-  borderFocus: '#285c3b',
-  text: '#163b2d',
-  textMuted: '#668263',
-  textSubtle: '#8fa38c',
-  textInverted: '#ffffff',
-  error: '#b42318',
-  errorBg: '#fee2e2',
-  errorBorder: '#fca5a5',
-  success: '#166534',
-  successBg: '#dcfce7',
-  successBorder: '#86efac',
-  warning: '#854d0e',
-  warningBg: '#fef9c3',
-  warningBorder: '#fde047',
+  get brand() { return theme.colors.primary.dark; },
+  get primary() { return theme.colors.primary.main; },
+  get primaryLight() { return theme.colors.primary.focus; },
+  get accent() { return theme.colors.primary.main; },
+  get accentLight() { return theme.colors.primary.tint; },
+  get accentSubtle() { return theme.colors.primary.hover; },
+  get solar() { return theme.colors.primary.main; },
+  get solarSoft() { return theme.colors.primary.tint; },
+  get solarGold() { return theme.colors.primary.focus; },
+  get bg() { return theme.colors.surface.subtle; },
+  get surface() { return theme.colors.surface.default; },
+  get surfaceSubtle() { return theme.colors.surface.subtle; },
+  get border() { return theme.colors.border.default; },
+  get borderSubtle() { return theme.colors.border.divider; },
+  get borderFocus() { return theme.colors.primary.focus; },
+  get text() { return theme.colors.text.primary; },
+  get textMuted() { return theme.colors.text.secondary; },
+  get textSubtle() { return theme.colors.text.muted; },
+  get textInverted() { return theme.colors.surface.default; },
+  get error() { return theme.colors.error.default; },
+  get errorBg() { return theme.colors.error.tint; },
+  get errorBorder() { return theme.colors.error.default; },
+  get success() { return theme.colors.status.active.text; },
+  get successBg() { return theme.colors.status.active.background; },
+  get successBorder() { return theme.colors.status.active.text; },
+  get warning() { return theme.colors.status.pending.text; },
+  get warningBg() { return theme.colors.status.pending.background; },
+  get warningBorder() { return theme.colors.status.pending.text; },
 } as const;
 

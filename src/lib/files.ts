@@ -1,3 +1,4 @@
+import { isAxiosError } from 'axios';
 import { fetch as expoFetch } from 'expo/fetch';
 import { File } from 'expo-file-system';
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
@@ -8,6 +9,14 @@ import type { FileMetadata, PolicyFilePurpose } from '@/types';
 const maxFileSize = 10 * 1024 * 1024;
 const maxSourceSize = 40 * 1024 * 1024;
 const maxImageDimension = 1280;
+const policyEvidenceAlreadyUploadedCode = 'policy_evidence_already_uploaded';
+
+export class PolicyEvidenceAlreadyUploadedError extends Error {
+  constructor() {
+    super('Policy evidence has already been uploaded.');
+    this.name = 'PolicyEvidenceAlreadyUploadedError';
+  }
+}
 
 export type LocalAttachment = {
   uri: string;
@@ -161,9 +170,29 @@ export async function uploadAttachment(
     }
     return metadata;
   } catch (error) {
+    if (isPolicyEvidenceAlreadyUploaded(error)) {
+      throw new PolicyEvidenceAlreadyUploadedError();
+    }
     const message = getApiErrorMessage(error).replace(/https?:\/\/[^\s"'<>]+/gi, '[URL]');
     throw new Error(`${stage} failed: ${message}`);
   }
+}
+
+function isPolicyEvidenceAlreadyUploaded(error: unknown): boolean {
+  if (!isAxiosError(error) || error.response?.status !== 409) return false;
+  return containsEvidenceConflictCode(error.response.data);
+}
+
+function containsEvidenceConflictCode(value: unknown): boolean {
+  if (typeof value === 'string') {
+    return value.includes(policyEvidenceAlreadyUploadedCode);
+  }
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) return false;
+
+  const record = value as Record<string, unknown>;
+  return ['code', 'errorCode', 'error', 'message', 'detail'].some((key) =>
+    containsEvidenceConflictCode(record[key]),
+  );
 }
 
 async function getUploadFailureDetail(

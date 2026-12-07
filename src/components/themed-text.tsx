@@ -1,20 +1,28 @@
 import { Platform, StyleSheet, Text, type TextProps } from 'react-native';
 
-import { Fonts, ThemeColor } from '@/constants/theme';
+import { Fonts } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
+import { theme as designTokens } from '@/theme';
 
 export type ThemedTextProps = TextProps & {
   type?: 'default' | 'title' | 'small' | 'smallBold' | 'subtitle' | 'link' | 'linkPrimary' | 'code';
-  themeColor?: ThemeColor;
+  themeColor?: 'text' | 'background' | 'backgroundElement' | 'backgroundSelected' | 'textSecondary';
 };
 
 export function ThemedText({ style, type = 'default', themeColor, ...rest }: ThemedTextProps) {
-  const theme = useTheme();
+  const { tokens } = useTheme();
+  const colorMap = {
+    text: tokens.colors.textPrimary,
+    background: tokens.colors.surface,
+    backgroundElement: tokens.colors.surfaceSubtle,
+    backgroundSelected: tokens.colors.primaryPressed,
+    textSecondary: tokens.colors.textSecondary,
+  };
 
   return (
     <Text
       style={[
-        { color: theme[themeColor ?? 'text'] },
+        { color: colorMap[themeColor ?? 'text'] },
         type === 'default' && styles.default,
         type === 'title' && styles.title,
         type === 'small' && styles.small,
@@ -47,13 +55,13 @@ const styles = StyleSheet.create({
     fontWeight: 500,
   },
   title: {
-    fontSize: 48,
+    fontSize: 24,
     fontWeight: 600,
-    lineHeight: 52,
+    lineHeight: 32,
   },
   subtitle: {
-    fontSize: 32,
-    lineHeight: 44,
+    fontSize: 20,
+    lineHeight: 28,
     fontWeight: 600,
   },
   link: {
@@ -63,7 +71,7 @@ const styles = StyleSheet.create({
   linkPrimary: {
     lineHeight: 30,
     fontSize: 14,
-    color: '#3c87f7',
+    color: designTokens.colors.primary.main,
   },
   code: {
     fontFamily: Fonts.mono,

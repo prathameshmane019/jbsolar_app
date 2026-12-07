@@ -1,0 +1,11 @@
+{
+  "mobileRequired": "Enter your registered mobile number.",
+  "mobileExact": "Enter a valid 10-digit mobile number starting with 6, 7, 8 or 9.",
+  "passwordRequired": "Enter your password.",
+  "aadhaarExact": "Enter a valid 12-digit Aadhaar number.",
+  "name": "Enter a name between 2 and 100 characters.",
+  "address": "Enter an address between 2 and 250 characters.",
+  "location": "Enter a location between 2 and 100 characters.",
+  "pumpPower": "Enter pump power greater than zero and no more than 100 HP.",
+  "motorHead": "Enter motor head greater than zero and no more than 1000 metres."
+}

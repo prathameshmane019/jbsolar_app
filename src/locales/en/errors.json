@@ -1,0 +1,14 @@
+{
+  "network": "Unable to connect to JB Solar. Check your internet connection and try again.",
+  "timeout": "The request took too long. Check your connection and try again.",
+  "unauthorized": "Your session has expired. Sign in again.",
+  "forbidden": "You do not have permission to do this.",
+  "notFound": "This record could not be found.",
+  "conflict": "A record with these details already exists.",
+  "validation": "Please check the entered details and try again.",
+  "server": "JB Solar is temporarily unavailable. Please try again.",
+  "unknown": "We could not complete this request. Please try again.",
+  "configuration": "A secure server connection is not configured. Contact your administrator.",
+  "sessionExpiredTitle": "Session expired",
+  "sessionExpiredMessage": "Sign in again to continue."
+}

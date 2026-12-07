@@ -1,34 +1,20 @@
-import {
-  Button,
-  ButtonText,
-  Card,
-  Heading,
-  HStack,
-  ScrollView,
-  Text,
-  VStack,
-} from '@gluestack-ui/themed';
 import * as Application from 'expo-application';
 import { useRouter } from 'expo-router';
 import * as Updates from 'expo-updates';
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { Button, Card, Header } from '@/components/ui';
 import { ArrowLeftIcon, SunIcon, UserIcon } from '@/components/ui/icons';
-import { AppColors } from '@/constants/theme';
+import { theme } from '@/theme';
+import { useTheme } from '@/theme/ThemeProvider';
 
 type Tone = 'muted' | 'info' | 'success' | 'error';
 
-const TONES: Record<Tone, { fg: string; bg: string; border: string }> = {
-  muted: { fg: AppColors.textMuted, bg: AppColors.surface, border: AppColors.border },
-  info: { fg: AppColors.brand, bg: AppColors.accentLight, border: '#d2e8b8' },
-  success: { fg: '#166534', bg: '#dcfce7', border: '#86efac' },
-  error: { fg: '#b42318', bg: '#fee2e2', border: '#fca5a5' },
-};
-
 export default function UpdateScreen() {
   const router = useRouter();
+  const { tokens } = useTheme();
   const {
     isUpdateAvailable,
     isUpdatePending,
@@ -124,232 +110,180 @@ export default function UpdateScreen() {
     statusTone = 'success';
   }
 
-  const tone = TONES[statusTone];
+  const tones: Record<Tone, { fg: string; bg: string; border: string }> = {
+    muted: {
+      fg: tokens.colors.textSecondary,
+      bg: tokens.colors.surfaceSubtle,
+      border: tokens.colors.border,
+    },
+    info: {
+      fg: tokens.colors.info,
+      bg: tokens.colors.infoTint,
+      border: tokens.colors.info,
+    },
+    success: {
+      fg: tokens.colors.success,
+      bg: tokens.colors.successTint,
+      border: tokens.colors.success,
+    },
+    error: {
+      fg: tokens.colors.error,
+      bg: tokens.colors.errorTint,
+      border: tokens.colors.error,
+    },
+  };
+  const activeTone = tones[statusTone];
 
   return (
-    <SafeAreaView style={styles.safeArea}>
+    <SafeAreaView style={[styles.safeArea, { backgroundColor: tokens.colors.background }]}>
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
-        <VStack style={styles.screen} space="lg">
-          {/* Header */}
-          <HStack style={styles.header} alignItems="center" space="md">
+        <View style={styles.screen}>
+          <Header
+            title="App Updates"
+            subtitle="JB SOLAR APP"
+            leading={
             <Pressable
               accessibilityRole="button"
               accessibilityLabel="Go back"
               onPress={() => router.back()}
-              style={styles.backButton}
+              style={[
+                styles.backButton,
+                {
+                  backgroundColor: tokens.colors.surface,
+                  borderColor: tokens.colors.border,
+                },
+              ]}
             >
-              <ArrowLeftIcon size={20} color={AppColors.brand} strokeWidth={2.4} />
+              <ArrowLeftIcon size={20} color={tokens.colors.primary} strokeWidth={1.8} />
             </Pressable>
-            <VStack space="xs">
-              <Text style={styles.eyebrow}>JB SOLAR APP</Text>
-              <Heading size="lg" style={styles.heading}>
-                App Updates
-              </Heading>
-            </VStack>
-          </HStack>
+            }
+          />
 
-          {/* Status Card */}
-          <Card style={[styles.statusCard, { backgroundColor: tone.bg, borderColor: tone.border }]}>
-            <HStack alignItems="center" space="md">
-              <View style={styles.statusIcon}>
-                {busy ? (
-                  <ActivityIndicator color={AppColors.accent} />
-                ) : (
-                  <SunIcon size={24} color={AppColors.accent} strokeWidth={2.2} />
-                )}
+          <Card style={[styles.statusCard, { backgroundColor: activeTone.bg, borderColor: activeTone.border }]}>
+            <View style={styles.row}>
+              <View style={[styles.statusIcon, { backgroundColor: tokens.colors.surface }]}>
+                <SunIcon size={24} color={activeTone.fg} strokeWidth={1.8} />
               </View>
-              <VStack space="xs" style={{ flex: 1 }}>
-                <Text style={styles.statusLabel}>UPDATE STATUS</Text>
-                <Heading size="md" style={[styles.statusTitle, { color: tone.fg }]}>
+              <View style={styles.statusCopy}>
+                <Text style={[styles.statusLabel, { color: activeTone.fg }]}>UPDATE STATUS</Text>
+                <Text style={[styles.statusTitle, { color: activeTone.fg }]}>
                   {statusText}
-                </Heading>
-              </VStack>
-            </HStack>
+                </Text>
+              </View>
+            </View>
           </Card>
 
-          {/* App Info Card */}
-          <Card style={styles.card}>
-            <HStack alignItems="center" space="xs" style={styles.cardHeader}>
-              <UserIcon size={16} color={AppColors.brand} strokeWidth={2.2} />
-              <Heading size="sm" style={styles.cardHeading}>
+          <Card style={styles.infoCard}>
+            <View style={styles.cardHeader}>
+              <UserIcon size={16} color={tokens.colors.primary} strokeWidth={1.8} />
+              <Text style={[styles.cardHeading, { color: tokens.colors.textPrimary }]}>
                 App Information
-              </Heading>
-            </HStack>
-            <VStack space="sm" style={styles.detailGrid}>
+              </Text>
+            </View>
+            <View style={styles.detailGrid}>
               <Detail label="App Version" value={Application.nativeApplicationVersion ?? '-'} />
               <Detail label="Build Number" value={Application.nativeBuildVersion ?? '-'} />
-            </VStack>
+            </View>
           </Card>
 
-          {/* Messages */}
           {error ? (
-            <Card style={styles.errorCard}>
-              <Text style={styles.errorText}>{error}</Text>
+            <Card
+              style={[
+                styles.errorCard,
+                { backgroundColor: tokens.colors.errorTint, borderColor: tokens.colors.error },
+              ]}
+            >
+              <Text style={[styles.errorText, { color: tokens.colors.error }]}>{error}</Text>
             </Card>
           ) : null}
           {__DEV__ ? (
-            <Text style={styles.availabilityHint}>
+            <Text style={[styles.availabilityHint, { color: tokens.colors.textSecondary }]}>
               Update checks are available in installed preview or production builds.
             </Text>
           ) : null}
 
-          {/* Action Button */}
           <Button
             onPress={onPress}
-            isDisabled={busy || !Updates.isEnabled || __DEV__}
-            style={[styles.actionButton, (busy || !Updates.isEnabled || __DEV__) && { opacity: 0.6 }]}
+            disabled={busy || !Updates.isEnabled || __DEV__}
+            loading={busy}
+            loadingText={buttonLabel}
+            style={styles.actionButton}
           >
-            <HStack alignItems="center" space="sm">
-              {busy ? <ActivityIndicator color={AppColors.accent} size="small" /> : null}
-              <ButtonText style={styles.actionButtonText}>{buttonLabel}</ButtonText>
-            </HStack>
+            {buttonLabel}
           </Button>
-        </VStack>
+        </View>
       </ScrollView>
     </SafeAreaView>
   );
 }
 
 function Detail({ label, value }: { label: string; value: string }) {
+  const { tokens } = useTheme();
   return (
-    <HStack justifyContent="space-between" alignItems="center" style={styles.detailRow}>
-      <Text style={styles.detailLabel}>{label}</Text>
-      <Text style={styles.detailValue} numberOfLines={1}>
+    <View style={styles.detailRow}>
+      <Text style={[styles.detailLabel, { color: tokens.colors.textSecondary }]}>{label}</Text>
+      <Text style={[styles.detailValue, { color: tokens.colors.textPrimary }]} numberOfLines={1}>
         {value || 'Not provided'}
       </Text>
-    </HStack>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  safeArea: {
-    flex: 1,
-    backgroundColor: AppColors.bg,
-  },
-  scrollContent: {
-    paddingBottom: 32,
-  },
+  safeArea: { flex: 1 },
+  scrollContent: { flexGrow: 1, paddingBottom: theme.spacing[8] },
   screen: {
     flex: 1,
-    padding: 20,
-    paddingTop: 16,
-  },
-  header: {
-    alignItems: 'center',
-    marginBottom: 4,
+    width: '100%',
+    maxWidth: theme.size.maxContentWidth,
+    alignSelf: 'center',
+    gap: theme.spacing[4],
+    padding: theme.spacing[4],
   },
   backButton: {
-    width: 42,
-    height: 42,
-    borderRadius: 13,
+    width: theme.size.touchTarget,
+    height: theme.size.touchTarget,
+    borderRadius: theme.radius.control,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: AppColors.accentLight,
     borderWidth: 1,
-    borderColor: '#d2e8b8',
   },
-  eyebrow: {
-    color: AppColors.textMuted,
-    fontSize: 10,
-    fontWeight: '800',
-    letterSpacing: 1.4,
-  },
-  heading: {
-    color: AppColors.brand,
-    fontSize: 20,
-    fontWeight: '800',
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: theme.spacing[4],
   },
   statusCard: {
-    borderRadius: 22,
-    padding: 20,
-    borderWidth: 1.5,
-    shadowColor: AppColors.brand,
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.06,
-    shadowRadius: 10,
-    elevation: 3,
+    gap: theme.spacing[4],
   },
   statusIcon: {
-    width: 60,
-    height: 60,
-    borderRadius: 20,
-    backgroundColor: AppColors.brand,
+    width: theme.size.iconLarge * 2,
+    height: theme.size.iconLarge * 2,
+    borderRadius: theme.radius.surface,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  statusLabel: {
-    color: AppColors.textMuted,
-    fontSize: 10,
-    fontWeight: '800',
-    letterSpacing: 0.8,
-  },
-  statusTitle: {
-    fontSize: 18,
-    fontWeight: '800',
-  },
-  vendorSubtitle: {
-    color: AppColors.primaryLight,
-    fontSize: 12,
-    fontWeight: '600',
-  },
-  card: {
-    borderRadius: 18,
-    padding: 18,
-    backgroundColor: AppColors.surface,
-    borderWidth: 1,
-    borderColor: AppColors.border,
-  },
+  statusCopy: { flex: 1, gap: theme.spacing[1] },
+  statusLabel: { ...theme.typography.caption, fontWeight: '600', letterSpacing: 0.6 },
+  statusTitle: { ...theme.typography.heading },
+  infoCard: { gap: theme.spacing[3] },
   cardHeader: {
-    marginBottom: 10,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: theme.spacing[2],
   },
-  cardHeading: {
-    color: AppColors.brand,
-    fontSize: 14,
-    fontWeight: '800',
-  },
-  detailGrid: {
-    gap: 8,
-  },
+  cardHeading: { ...theme.typography.label, fontWeight: '600' },
+  detailGrid: { gap: theme.spacing[3] },
   detailRow: {
-    paddingVertical: 2,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    gap: theme.spacing[3],
   },
-  detailLabel: {
-    color: AppColors.textMuted,
-    fontSize: 12,
-  },
-  detailValue: {
-    color: AppColors.brand,
-    fontSize: 13,
-    fontWeight: '700',
-    maxWidth: '60%',
-  },
-  errorCard: {
-    borderRadius: 14,
-    padding: 14,
-    backgroundColor: '#fee2e2',
-    borderWidth: 1,
-    borderColor: '#fca5a5',
-  },
-  errorText: {
-    color: '#b42318',
-    fontSize: 13,
-    fontWeight: '600',
-  },
-  availabilityHint: {
-    color: AppColors.textMuted,
-    fontSize: 12,
-    lineHeight: 18,
-    textAlign: 'center',
-  },
-  actionButton: {
-    minHeight: 52,
-    borderRadius: 14,
-    backgroundColor: AppColors.brand,
-    marginTop: 8,
-  },
-  actionButtonText: {
-    color: AppColors.accent,
-    fontSize: 14,
-    fontWeight: '800',
-  },
+  detailLabel: { ...theme.typography.secondary },
+  detailValue: { maxWidth: '60%', ...theme.typography.secondary },
+  errorCard: { borderWidth: 1 },
+  errorText: { ...theme.typography.secondary },
+  availabilityHint: { ...theme.typography.caption, textAlign: 'center' },
+  actionButton: { marginTop: theme.spacing[2] },
 });

@@ -1,38 +1,32 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import {
-  Button,
-  ButtonText,
-  Card,
-  Heading,
-  HStack,
-  Input,
-  InputField,
-  Text,
-  VStack,
-} from '@gluestack-ui/themed';
 import { useMutation } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useRef, useState, type ComponentRef } from 'react';
 import { Controller, useForm } from 'react-hook-form';
-import { Pressable, StyleSheet, View } from 'react-native';
+import {
+  Image,
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { z } from 'zod';
 
-import {
-  AlertCircleIcon,
-  EyeIcon,
-  EyeOffIcon,
-  LockIcon,
-  PhoneIcon,
-  SunIcon,
-  ZapIcon,
-} from '@/components/ui/icons';
-import { AppColors } from '@/constants/theme';
+import { Banner, Button, TextField } from '@/components/ui';
+import { EyeIcon, EyeOffIcon } from '@/components/ui/icons';
 import { getApiErrorMessage, loginAgent } from '@/lib/api';
+import { theme } from '@/theme';
+import { useTheme } from '@/theme/ThemeProvider';
+import { useTranslation } from 'react-i18next';
 import { useAuthStore } from '@/store/auth-store';
 
 const loginSchema = z.object({
-  mobile: z.string().trim().min(1, 'Enter your registered mobile number.'),
+  mobile: z.string().trim().regex(/^[6-9]\d{9}$/, 'Enter a valid 10-digit mobile number.'),
   password: z.string().min(1, 'Enter your password.'),
 });
 
@@ -42,6 +36,9 @@ export default function LoginScreen() {
   const router = useRouter();
   const setSession = useAuthStore((state) => state.setSession);
   const [showPassword, setShowPassword] = useState(false);
+  const passwordRef = useRef<ComponentRef<typeof TextInput>>(null);
+  const { tokens } = useTheme();
+  const { t } = useTranslation(['common', 'auth']);
 
   const {
     control,
@@ -87,346 +84,140 @@ export default function LoginScreen() {
   });
 
   return (
-    <SafeAreaView style={styles.safeArea}>
-      <VStack style={styles.container} space="xl">
-        {/* Brand Header */}
-        <VStack space="md" style={styles.headerBlock}>
-          <HStack alignItems="center" space="sm" style={styles.brandRow}>
-            <View style={styles.logoBadge}>
-              <SunIcon size={24} color="#f59e0b" strokeWidth={2.4} />
+    <SafeAreaView style={[styles.safeArea, { backgroundColor: tokens.colors.background }]}>
+      <KeyboardAvoidingView
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        style={styles.keyboard}
+      >
+        <ScrollView
+          contentContainerStyle={[
+            styles.scrollContent,
+            { backgroundColor: tokens.colors.background },
+          ]}
+          keyboardShouldPersistTaps="handled"
+        >
+          <View style={styles.content}>
+            <View style={[styles.brandPanel, { backgroundColor: tokens.colors.primaryPressed }]}>
+              <Image
+                accessibilityLabel="JB Solar Solutions LLP"
+                source={require('../../public/jb-solar-logo-transparent.png')}
+                resizeMode="contain"
+                style={styles.logo}
+              />
             </View>
-            <VStack space="xs">
-              <HStack alignItems="center" space="xs">
-                <Text style={styles.brandTitle}>JB SOLAR</Text>
-              
-              </HStack>
-              <Text style={styles.brandSub}>Solar System Services and Maintenance</Text>
-            </VStack>
-          </HStack>
 
-          <VStack space="xs" style={styles.titleSpacing}>
-            <Heading size="xl" style={styles.heading}>
-              Agent Sign In
-            </Heading>
-            <Text style={styles.subtitle}>
-              Manage farmer registrations, capture pump installations, and issue policy agreements.
-            </Text>
-          </VStack>
-        </VStack>
+            <View style={styles.headingBlock}>
+              <Text style={[styles.eyebrow, { color: tokens.colors.primary }]}>JB SOLAR OPERATIONS</Text>
+              <Text style={[styles.heading, { color: tokens.colors.textPrimary }]}>{t('auth:workspace')}</Text>
+              <Text style={[styles.description, { color: tokens.colors.textSecondary }]}>{t('auth:workspaceDescription')}</Text>
+            </View>
 
-        {/* Login Form Card */}
-        <Card style={styles.card}>
-          <VStack space="lg">
-            {/* Mobile Input */}
-            <VStack space="xs">
-              <Text style={styles.label}>Mobile Number</Text>
+
+            <View style={styles.form}>
               <Controller
                 control={control}
                 name="mobile"
                 render={({ field: { onChange, onBlur, value } }) => (
-                  <View style={styles.inputWrapper}>
-                    <View style={styles.inputLeadingIcon}>
-                      <PhoneIcon size={18} color={AppColors.textMuted} strokeWidth={2} />
-                    </View>
-                    <Input variant="outline" style={styles.inputInner}>
-                      <InputField
-                        value={value}
-                        onChangeText={onChange}
-                        onBlur={onBlur}
-                        placeholder="10-digit mobile number"
-                        placeholderTextColor={AppColors.textSubtle}
-                        keyboardType="phone-pad"
-                        autoComplete="tel"
-                        textContentType="telephoneNumber"
-                        style={styles.inputText}
-                      />
-                    </Input>
-                  </View>
+                  <TextField
+                    label={t('auth:registeredMobile')}
+                    placeholder="+91 98765 43210"
+                    value={value}
+                    onChangeText={onChange}
+                    onBlur={onBlur}
+                    keyboardType="phone-pad"
+                    maxLength={10}
+                    returnKeyType="next"
+                    blurOnSubmit={false}
+                    onSubmitEditing={() => passwordRef.current?.focus()}
+                    autoComplete="tel"
+                    textContentType="telephoneNumber"
+                    error={errors.mobile?.message}
+                  />
                 )}
               />
-              {errors.mobile?.message ? (
-                <HStack alignItems="center" space="xs" style={styles.errorRow}>
-                  <AlertCircleIcon size={14} color={AppColors.error} strokeWidth={2} />
-                  <Text style={styles.error}>{errors.mobile.message}</Text>
-                </HStack>
-              ) : null}
-            </VStack>
 
-            {/* Password Input */}
-            <VStack space="xs">
-              <Text style={styles.label}>Password</Text>
               <Controller
                 control={control}
                 name="password"
                 render={({ field: { onChange, onBlur, value } }) => (
-                  <View style={styles.inputWrapper}>
-                    <View style={styles.inputLeadingIcon}>
-                      <LockIcon size={18} color={AppColors.textMuted} strokeWidth={2} />
-                    </View>
-                    <Input variant="outline" style={styles.inputInner}>
-                      <InputField
-                        value={value}
-                        onChangeText={onChange}
-                        onBlur={onBlur}
-                        placeholder="Enter your agent password"
-                        placeholderTextColor={AppColors.textSubtle}
-                        secureTextEntry={!showPassword}
-                        autoComplete="current-password"
-                        textContentType="password"
-                        style={styles.inputText}
-                      />
-                    </Input>
-                    <Pressable
-                      onPress={() => setShowPassword((prev) => !prev)}
-                      style={styles.passwordToggle}
-                      accessibilityRole="button"
-                      accessibilityLabel={showPassword ? 'Hide password' : 'Show password'}
-                    >
-                      {showPassword ? (
-                        <EyeOffIcon size={20} color={AppColors.textMuted} strokeWidth={2} />
-                      ) : (
-                        <EyeIcon size={20} color={AppColors.textMuted} strokeWidth={2} />
-                      )}
-                    </Pressable>
-                  </View>
+                  <TextField
+                    ref={passwordRef}
+                    label={t('auth:password')}
+                    placeholder="Enter your password"
+                    value={value}
+                    onChangeText={onChange}
+                    onBlur={onBlur}
+                    secureTextEntry={!showPassword}
+                    autoComplete="current-password"
+                    textContentType="password"
+                    error={errors.password?.message}
+                    autoCapitalize="none"
+                    returnKeyType="done"
+                    onSubmitEditing={() => void submit()}
+                    trailing={
+                      <Pressable
+                        accessibilityRole="button"
+                        accessibilityLabel={showPassword ? 'Hide password' : 'Show password'}
+                        onPress={() => setShowPassword((visible) => !visible)}
+                        style={styles.passwordToggle}
+                      >
+                        {showPassword
+                          ? <EyeOffIcon size={20} color={tokens.colors.textSecondary} strokeWidth={1.8} />
+                          : <EyeIcon size={20} color={tokens.colors.textSecondary} strokeWidth={1.8} />}
+                      </Pressable>
+                    }
+                  />
                 )}
               />
-              {errors.password?.message ? (
-                <HStack alignItems="center" space="xs" style={styles.errorRow}>
-                  <AlertCircleIcon size={14} color={AppColors.error} strokeWidth={2} />
-                  <Text style={styles.error}>{errors.password.message}</Text>
-                </HStack>
+
+              {errors.root?.serverError?.message ? (
+                <Banner tone="error">{errors.root.serverError.message}</Banner>
               ) : null}
-            </VStack>
 
-            {/* Root Server Error */}
-            {errors.root?.serverError?.message ? (
-              <View style={styles.serverErrorBox}>
-                <HStack alignItems="flex-start" space="xs">
-                  <AlertCircleIcon size={16} color={AppColors.error} strokeWidth={2} />
-                  <Text accessibilityRole="alert" style={styles.serverErrorText}>
-                    {errors.root.serverError.message}
-                  </Text>
-                </HStack>
-              </View>
-            ) : null}
-
-            {/* Submit Button */}
-            <Button
-              onPress={submit}
-              isDisabled={loginMutation.isPending}
-              style={styles.primaryButton}
-            >
-              <HStack alignItems="center" space="xs">
-                <ButtonText style={styles.primaryButtonText}>
-                  {loginMutation.isPending ? 'Verifying agent credentials…' : 'Sign in securely'}
-                </ButtonText>
-              </HStack>
-            </Button>
-          </VStack>
-        </Card>
-
-       
- 
-      </VStack>
+              <Button
+                onPress={() => void submit()}
+                loading={loginMutation.isPending}
+                loadingText="Signing in…"
+                accessibilityLabel="Sign in"
+              >
+                {t('auth:signIn')}
+              </Button>
+            </View>
+          </View>
+        </ScrollView>
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  safeArea: {
-    flex: 1,
-    backgroundColor: AppColors.bg,
-  },
-  container: {
-    flex: 1,
-    justifyContent: 'center',
-    paddingHorizontal: 22,
-    paddingVertical: 24,
-  },
-  headerBlock: {
-    marginBottom: 4,
-  },
-  brandRow: {
-    alignItems: 'center',
-  },
-  logoBadge: {
-    width: 48,
-    height: 48,
-    borderRadius: 14,
-    backgroundColor: '#fffbeb',
-    borderWidth: 1.5,
-    borderColor: '#fde68a',
+  safeArea: { flex: 1, backgroundColor: theme.colors.surface.subtle },
+  keyboard: { flex: 1 },
+  scrollContent: { flexGrow: 1, justifyContent: 'center', padding: theme.spacing[4] },
+  content: { width: '100%', maxWidth: 440, alignSelf: 'center', gap: theme.spacing[6] },
+  brandPanel: {
+    height: 118,
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: '#d97706',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.12,
-    shadowRadius: 4,
+    paddingHorizontal: theme.spacing[4],
+    backgroundColor: theme.colors.primary.dark,
+    borderRadius: theme.radius.surface,
   },
-  brandTitle: {
-    color: AppColors.brand,
-    fontSize: 16,
-    fontWeight: '900',
-    letterSpacing: 1.5,
-  },
-  tagPill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    backgroundColor: AppColors.accentLight,
-    paddingHorizontal: 7,
-    paddingVertical: 2,
-    borderRadius: 6,
-  },
-  tagText: {
-    color: AppColors.brand,
-    fontSize: 9,
-    fontWeight: '800',
-    letterSpacing: 0.8,
-  },
-  brandSub: {
-    color: AppColors.textMuted,
-    fontSize: 12,
-    fontWeight: '500',
-  },
-  titleSpacing: {
-    marginTop: 6,
-  },
-  heading: {
-    color: AppColors.brand,
-    fontSize: 26,
-    fontWeight: '800',
-  },
-  subtitle: {
-    color: AppColors.textMuted,
-    fontSize: 13,
-    lineHeight: 19,
-    maxWidth: 360,
-  },
-  card: {
-    borderRadius: 22,
-    padding: 22,
-    backgroundColor: AppColors.surface,
-    borderWidth: 1,
-    borderColor: AppColors.border,
-    shadowColor: AppColors.brand,
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.05,
-    shadowRadius: 12,
-    elevation: 3,
-  },
-  label: {
-    fontSize: 13,
-    color: AppColors.brand,
-    fontWeight: '700',
-    marginBottom: 2,
-  },
-  inputWrapper: {
-    position: 'relative',
-    flexDirection: 'row',
-    alignItems: 'center',
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: AppColors.border,
-    backgroundColor: '#fafcfa',
-    overflow: 'hidden',
-  },
-  inputLeadingIcon: {
-    paddingLeft: 14,
-    paddingRight: 6,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  inputInner: {
-    flex: 1,
-    minHeight: 50,
-    borderWidth: 0,
-    backgroundColor: 'transparent',
-  },
-  inputText: {
-    fontSize: 14,
-    color: AppColors.brand,
-    paddingRight: 10,
-  },
-  passwordToggle: {
-    paddingHorizontal: 14,
-    paddingVertical: 12,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  errorRow: {
-    marginTop: 4,
-  },
-  error: {
-    color: AppColors.error,
-    fontSize: 12,
-    lineHeight: 16,
-  },
-  serverErrorBox: {
-    backgroundColor: AppColors.errorBg,
-    borderColor: AppColors.errorBorder,
-    borderWidth: 1,
-    borderRadius: 12,
-    padding: 12,
-  },
-  serverErrorText: {
-    color: AppColors.error,
-    fontSize: 12,
-    lineHeight: 18,
-    flex: 1,
-  },
-  primaryButton: {
-    borderRadius: 14,
-    minHeight: 52,
-    marginTop: 8,
-    backgroundColor: AppColors.brand,
-  },
-  primaryButtonText: {
-    color: '#ffffff',
-    fontSize: 15,
-    fontWeight: '700',
-  },
-  connectionCard: {
-    backgroundColor: '#ffffff',
-    borderRadius: 14,
-    padding: 14,
-    borderWidth: 1,
-    borderColor: AppColors.border,
-  },
-  connectionTitle: {
-    color: AppColors.textMuted,
-    fontSize: 11,
-    fontWeight: '700',
-    textTransform: 'uppercase',
-    letterSpacing: 0.8,
-  },
-  onlineDot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-    backgroundColor: '#10b981',
-  },
-  connectionStatusText: {
-    color: '#10b981',
-    fontSize: 11,
-    fontWeight: '700',
-  },
-  connectionUrl: {
-    color: AppColors.primaryLight,
-    fontSize: 12,
+  logo: { width: '100%', height: 100 },
+  headingBlock: { gap: theme.spacing[2] },
+  eyebrow: {
+    color: theme.colors.primary.dark,
+    fontSize: theme.typography.caption.fontSize,
     fontWeight: '600',
+    letterSpacing: 0.8,
   },
-  connectionHelp: {
-    color: AppColors.textSubtle,
-    fontSize: 11,
-    lineHeight: 15,
-    marginTop: 2,
-  },
-  securityNote: {
-    color: AppColors.textMuted,
-    fontSize: 11,
-    textAlign: 'center',
-    fontWeight: '500',
+  heading: { color: theme.colors.text.primary, ...theme.typography.title },
+  description: { color: theme.colors.text.secondary, ...theme.typography.body },
+  form: { gap: theme.spacing[4] },
+  passwordToggle: {
+    width: 48,
+    minHeight: 48,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 });

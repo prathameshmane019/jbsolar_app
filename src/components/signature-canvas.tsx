@@ -1,17 +1,20 @@
-import { Button, ButtonText, HStack, Text } from '@gluestack-ui/themed';
 import { File, Paths } from 'expo-file-system';
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react';
 import {
   StyleSheet,
+  Text,
   View,
   type GestureResponderEvent,
   type LayoutChangeEvent,
 } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
-import { CheckIcon, CloseIcon, SignatureIcon } from '@/components/ui/icons';
+import { SignatureIcon } from '@/components/ui/icons';
+import { Button } from '@/components/ui';
 import { AppColors } from '@/constants/theme';
 import type { LocalAttachment } from '@/lib/files';
+import { theme } from '@/theme';
+import { useTheme } from '@/theme/ThemeProvider';
 
 const canvasWidth = 320;
 const canvasHeight = 170;
@@ -33,13 +36,14 @@ type LiveStrokeHandle = { set: (path: string) => void };
  */
 const LiveStroke = forwardRef<LiveStrokeHandle>(function LiveStroke(_props, ref) {
   const [path, setPath] = useState('');
+  const { tokens } = useTheme();
   useImperativeHandle(ref, () => ({ set: setPath }), []);
   if (!path) return null;
   return (
     <Path
       d={path}
       fill="none"
-      stroke="#163b2d"
+      stroke={tokens.colors.primary}
       strokeWidth={3}
       strokeLinecap="round"
       strokeLinejoin="round"
@@ -59,6 +63,7 @@ export function SignatureCanvas({
   onDrawStart?: () => void;
   onDrawEnd?: () => void;
 }) {
+  const { tokens } = useTheme();
   const [strokes, setStrokes] = useState<string[]>([]); // finished strokes
   const [isDrawing, setIsDrawing] = useState(false); // flips only at stroke start / end
 
@@ -127,7 +132,7 @@ export function SignatureCanvas({
     const allStrokes = strokes;
     if (!allStrokes.length) return;
 
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${canvasWidth}" height="${canvasHeight}" viewBox="0 0 ${canvasWidth} ${canvasHeight}"><rect width="100%" height="100%" fill="#ffffff"/><g fill="none" stroke="#163b2d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">${allStrokes
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${canvasWidth}" height="${canvasHeight}" viewBox="0 0 ${canvasWidth} ${canvasHeight}"><rect width="100%" height="100%" fill="${tokens.colors.surface}"/><g fill="none" stroke="${tokens.colors.primary}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">${allStrokes
       .map((path) => `<path d="${path}"/>`)
       .join('')}</g></svg>`;
     const name = `customer-signature-${Date.now()}.svg`;
@@ -164,7 +169,14 @@ export function SignatureCanvas({
         onResponderRelease={handleTouchEnd}
         onResponderTerminate={handleTouchEnd}
         onLayout={onCanvasLayout}
-        style={[styles.canvas, disabled && styles.canvasDisabled]}
+        style={[
+          styles.canvas,
+          {
+            backgroundColor: tokens.colors.surface,
+            borderColor: tokens.colors.border,
+          },
+          disabled && [styles.canvasDisabled, { backgroundColor: tokens.colors.surfaceSubtle }],
+        ]}
         accessibilityLabel="Customer signature drawing canvas"
         accessibilityRole="image"
       >
@@ -180,7 +192,7 @@ export function SignatureCanvas({
               key={index}
               d={path}
               fill="none"
-              stroke="#163b2d"
+              stroke={tokens.colors.primary}
               strokeWidth={3}
               strokeLinecap="round"
               strokeLinejoin="round"
@@ -190,37 +202,24 @@ export function SignatureCanvas({
         </Svg>
         {!hasDrawing ? (
           <View pointerEvents="none" style={styles.placeholderContainer}>
-            <SignatureIcon size={24} color={AppColors.textSubtle} strokeWidth={1.8} />
-            <Text style={styles.placeholderText}>Sign with finger inside this box</Text>
-            <View style={styles.guideline} />
+            <SignatureIcon size={24} color={tokens.colors.textMuted} strokeWidth={1.8} />
+            <Text style={[styles.placeholderText, { color: tokens.colors.textSecondary }]}>Sign with finger inside this box</Text>
+            <View style={[styles.guideline, { backgroundColor: tokens.colors.border }]} />
           </View>
         ) : null}
       </View>
 
-      <HStack style={styles.actions} space="sm">
-        <Button
-          variant="outline"
-          isDisabled={disabled || !hasDrawing}
-          onPress={clearPad}
-          style={styles.clearButton}
-        >
-          <HStack alignItems="center" space="xs">
-            <CloseIcon size={14} color={AppColors.textMuted} strokeWidth={2.4} />
-            <ButtonText style={styles.clearButtonText}>Clear Pad</ButtonText>
-          </HStack>
+      <View style={styles.actions}>
+        <Button variant="secondary" disabled={disabled || !hasDrawing} onPress={clearPad}>
+          Clear signature
         </Button>
-
         <Button
-          isDisabled={disabled || !hasDrawing}
+          disabled={disabled || !hasDrawing}
           onPress={saveSignature}
-          style={styles.saveButton}
         >
-          <HStack alignItems="center" space="xs">
-            <CheckIcon size={16} color="#c5e86c" strokeWidth={2.4} />
-            <ButtonText style={styles.saveButtonText}>Confirm & Save Signature</ButtonText>
-          </HStack>
+          Confirm and save signature
         </Button>
-      </HStack>
+      </View>
     </View>
   );
 }
@@ -229,15 +228,15 @@ const styles = StyleSheet.create({
   container: { marginVertical: 4 },
   canvas: {
     height: 170,
-    borderWidth: 1.5,
+    borderWidth: 1,
     borderStyle: 'dashed',
     borderColor: AppColors.border,
-    borderRadius: 14,
-    backgroundColor: '#ffffff',
+    borderRadius: theme.radius.surface,
+    backgroundColor: AppColors.surface,
     overflow: 'hidden',
     position: 'relative',
   },
-  canvasDisabled: { opacity: 0.6, backgroundColor: '#f9fafb' },
+  canvasDisabled: { opacity: 0.6, backgroundColor: AppColors.bg },
   placeholderContainer: {
     position: 'absolute',
     top: 0,
@@ -259,11 +258,7 @@ const styles = StyleSheet.create({
     left: 30,
     right: 30,
     height: 1,
-    backgroundColor: '#e5e7eb',
+    backgroundColor: AppColors.borderSubtle,
   },
-  actions: { marginTop: 10 },
-  clearButton: { flex: 1, minHeight: 44, borderRadius: 12, borderColor: AppColors.border },
-  clearButtonText: { color: AppColors.textMuted, fontSize: 13, fontWeight: '600' },
-  saveButton: { flex: 2, minHeight: 44, borderRadius: 12, backgroundColor: AppColors.brand },
-  saveButtonText: { color: '#ffffff', fontSize: 13, fontWeight: '700' },
+  actions: { gap: theme.spacing[2], marginTop: theme.spacing[3] },
 });

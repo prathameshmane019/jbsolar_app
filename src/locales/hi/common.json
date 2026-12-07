@@ -1,0 +1,192 @@
+{
+  "appName": "जेबी सोलर एजेंट",
+  "home": "मुखपृष्ठ",
+  "farmers": "किसान",
+  "policies": "पॉलिसी",
+  "profile": "प्रोफ़ाइल",
+  "retry": "पुनः प्रयास",
+  "cancel": "रद्द करें",
+  "clear": "साफ़ करें",
+  "loading": "लोड हो रहा है",
+  "updating": "अपडेट हो रहा है",
+  "offline": "आप ऑफ़लाइन हैं — पिछला उपलब्ध डेटा दिखाया जा रहा है",
+  "paymentPending": "भुगतान लंबित",
+  "lastChecked": "अंतिम जाँच",
+  "theme": "थीम",
+  "language": "भाषा",
+  "light": "हल्की",
+  "dark": "गहरी",
+  "system": "सिस्टम",
+  "english": "अंग्रेज़ी",
+  "hindi": "हिन्दी",
+  "marathi": "मराठी",
+  "confirmExit": "क्या आप इस प्रक्रिया से बाहर जाना चाहते हैं?",
+  "confirmExitMessage": "ऐप खुला रहने तक पूर्ण चरण और दर्ज डेटा सुरक्षित रहेगा।",
+  "leave": "बाहर जाएँ"
+  ,"dashboardTitle": "मुखपृष्ठ"
+  ,"startNewPolicy": "नई पॉलिसी शुरू करें"
+  ,"needsAttention": "ध्यान दें"
+  ,"recentPolicies": "हाल की पॉलिसी"
+  ,"viewAll": "सभी देखें"
+  ,"accountDetails": "खाता विवरण"
+  ,"registeredMobile": "पंजीकृत मोबाइल"
+  ,"agentId": "एजेंट आईडी"
+  ,"status": "स्थिति"
+  ,"company": "कंपनी"
+  ,"vendor": "विक्रेता"
+  ,"vendorCode": "विक्रेता कोड"
+  ,"appUpdates": "ऐप अपडेट"
+  ,"signOut": "साइन आउट"
+  ,"fieldRegistration": "फ़ील्ड पंजीकरण"
+  ,"solarPumpPolicy": "सोलर पंप पॉलिसी"
+  ,"previousStep": "पिछला चरण"
+  ,"farmerListSubtitle": "आपके एजेंट खाते से पंजीकृत किसान"
+  ,"searchFarmersPlaceholder": "नाम, आईडी, मोबाइल या स्थान खोजें"
+  ,"farmersCount_one": "{{count}} किसान"
+  ,"farmersCount_other": "{{count}} किसान"
+  ,"farmersRegistered": "पंजीकृत"
+  ,"farmersFound": "मिले"
+  ,"farmersUnavailable": "किसानों की सूची उपलब्ध नहीं है"
+  ,"noMatchingFarmers": "कोई किसान मेल नहीं खाता"
+  ,"noFarmersRegistered": "अभी तक कोई किसान पंजीकृत नहीं है"
+  ,"farmersEmptyDescription": "आपके द्वारा पंजीकृत किसान और उनकी पॉलिसी का इतिहास यहाँ दिखेगा।"
+  ,"registerFarmer": "किसान पंजीकृत करें"
+  ,"clearSearch": "खोज साफ़ करें"
+  ,"farmerDetails": "किसान का विवरण"
+  ,"farmerRecord": "किसान रिकॉर्ड"
+  ,"farmerId": "किसान आईडी"
+  ,"mobile": "मोबाइल"
+  ,"location": "गाँव / तालुका / जिला"
+  ,"address": "पता"
+  ,"aadhaar": "आधार"
+  ,"registeredOn": "पंजीकरण"
+  ,"notProvided": "उपलब्ध नहीं"
+  ,"farmerDetailsUnavailable": "किसान का विवरण उपलब्ध नहीं है"
+  ,"policyHistoryUnavailable": "पॉलिसी इतिहास उपलब्ध नहीं है"
+  ,"noPoliciesForFarmer": "अभी कोई पॉलिसी नहीं"
+  ,"farmerPolicyEmptyDescription": "इस किसान की पॉलिसी यहाँ दिखाई देंगी।"
+  ,"farmerNotFound": "किसान नहीं मिला"
+  ,"farmerNotFoundDescription": "यह रिकॉर्ड हटाया गया हो सकता है या आपके एजेंट खाते को नहीं सौंपा गया है।"
+  ,"backToFarmers": "किसानों की सूची पर जाएँ"
+  ,"totalPremium": "कुल प्रीमियम"
+  ,"pumpHead": "पंप / हेड"
+  ,"baseAndGst": "मूल / GST"
+  ,"coverageDates": "कवरेज की तारीखें"
+  ,"policyRecords": "पॉलिसी रिकॉर्ड"
+  ,"newPolicy": "नई पॉलिसी"
+  ,"searchPoliciesPlaceholder": "किसान, पॉलिसी नंबर या प्लान खोजें"
+  ,"all": "सभी"
+  ,"active": "सक्रिय"
+  ,"pending": "लंबित"
+  ,"policiesUnavailable": "पॉलिसी उपलब्ध नहीं हैं"
+  ,"noMatchingPolicies": "कोई पॉलिसी मेल नहीं खाती"
+  ,"resetFilters": "फ़िल्टर रीसेट करें"
+  ,"noPolicies": "अभी कोई पॉलिसी नहीं"
+  ,"startPolicyDescription": "किसान के लिए पॉलिसी जारी करने हेतु नया पंजीकरण शुरू करें।"
+  ,"policyRecord": "पॉलिसी रिकॉर्ड"
+  ,"policyDetails": "पॉलिसी का विवरण"
+  ,"retrievingPolicy": "सर्वर से पॉलिसी विवरण प्राप्त हो रहा है…"
+  ,"activeCoverage": "कवरेज सक्रिय"
+  ,"pendingVerification": "सत्यापन लंबित"
+  ,"coverageActiveDescription": "सोलर वारंटी और बीमा सक्रिय है"
+  ,"pendingPolicyDescription": "पंजीकरण पूरा करने के लिए भुगतान आवश्यक है"
+  ,"policyDetailsDescription": "वर्तमान विवरण के लिए पॉलिसी रिकॉर्ड देखें"
+  ,"finishPolicyActivation": "पॉलिसी सक्रियण पूरा करें"
+  ,"policyActivationDescription": "किसान के लिए पॉलिसी सक्रिय करने और इनवॉइस जारी करने हेतु तस्वीरें पूरी करें और भुगतान सत्यापित करें।"
+  ,"continueCompletePolicy": "जारी रखें और पॉलिसी पूरी करें"
+  ,"taxInvoice": "टैक्स इनवॉइस"
+  ,"invoiceNumber": "इनवॉइस नंबर"
+  ,"paidAmount": "भुगतान राशि"
+  ,"supplierDetails": "आपूर्तिकर्ता विवरण"
+  ,"supportContact": "सहायता संपर्क"
+  ,"supplierLegalName": "आपूर्तिकर्ता"
+  ,"supplierGstin": "आपूर्तिकर्ता GSTIN"
+  ,"supplierPan": "आपूर्तिकर्ता PAN"
+  ,"supplierAddress": "पंजीकृत पता"
+  ,"supplierMobile": "आपूर्तिकर्ता मोबाइल"
+  ,"supplierEmail": "आपूर्तिकर्ता ईमेल"
+  ,"customerId": "ग्राहक ID"
+  ,"customerGstin": "ग्राहक GSTIN"
+  ,"billedTo": "बिल प्राप्तकर्ता"
+  ,"placeOfSupply": "आपूर्ति का स्थान"
+  ,"sacCode": "SAC कोड"
+  ,"reverseCharge": "रिवर्स चार्ज"
+  ,"authorizedSignatory": "अधिकृत हस्ताक्षरकर्ता"
+  ,"computerGenerated": "कंप्यूटर-जनित इनवॉइस"
+  ,"invoiceTerms": "नियम और शर्तें"
+  ,"irn": "IRN"
+  ,"acknowledgement": "पावती"
+  ,"verificationUrl": "सत्यापन URL"
+  ,"taxableAmount": "कर योग्य राशि"
+  ,"amountInWords": "शब्दों में राशि"
+  ,"cgst": "CGST"
+  ,"sgst": "SGST"
+  ,"igst": "IGST"
+  ,"roundOff": "राउंड ऑफ"
+  ,"notConfigured": "कॉन्फ़िगर नहीं है"
+  ,"yes": "हाँ"
+  ,"no": "नहीं"
+  ,"saving": "सहेजा जा रहा है…"
+  ,"preparing": "तैयार हो रहा है…"
+  ,"sharePdf": "PDF साझा करें"
+  ,"loadingOfficialInvoice": "आधिकारिक टैक्स इनवॉइस लोड हो रहा है…"
+  ,"farmer": "किसान"
+  ,"policy": "पॉलिसी"
+  ,"pumpSite": "पंप / स्थान"
+  ,"premium": "प्रीमियम"
+  ,"dates": "तारीखें"
+  ,"baseAmount": "मूल राशि"
+  ,"gstAmount": "GST राशि"
+  ,"inclusiveOfGst": "GST सहित"
+  ,"startDate": "आरंभ तिथि"
+  ,"endDate": "समाप्ति तिथि"
+  ,"noMatchingFarmersDescription": "“{{query}}” के लिए कोई किसान नहीं मिला। नाम, ग्राहक आईडी, मोबाइल नंबर, गाँव, तालुका या जिला आज़माएँ।"
+  ,"farmerRefreshWarning": "किसानों की सूची अपडेट नहीं हो सकी। पिछला उपलब्ध डेटा दिखाया जा रहा है।"
+  ,"loadingPolicySummaries": "पॉलिसी सारांश लोड हो रहे हैं"
+  ,"policySummariesUnavailable": "पॉलिसी सारांश उपलब्ध नहीं · पुनः प्रयास"
+  ,"policyCount_one": "{{count}} पॉलिसी"
+  ,"policyCount_other": "{{count}} पॉलिसी"
+  ,"noMatchingPoliciesDescription": "“{{query}}” के लिए कोई पॉलिसी नहीं मिली। दूसरी खोज या स्थिति फ़िल्टर आज़माएँ।"
+  ,"noPoliciesForFilter": "इस स्थिति फ़िल्टर से कोई पॉलिसी मेल नहीं खाती।"
+  ,"startPolicy": "पॉलिसी शुरू करें"
+  ,"createPolicyAccessibility": "नई पॉलिसी बनाएँ"
+  ,"download": "डाउनलोड"
+  ,"plan": "प्लान"
+  ,"pumpPowerHp": "पंप क्षमता (HP)"
+  ,"motorHeadMeters": "मोटर हेड (मीटर)"
+  ,"backToPolicies": "पॉलिसी पर वापस जाएँ"
+  ,"dashboardGreeting": "नमस्ते, {{name}}"
+  ,"fieldOperations": "फील्ड संचालन"
+  ,"agent": "एजेंट"
+  ,"profileUnavailable": "एजेंट प्रोफ़ाइल उपलब्ध नहीं है"
+  ,"continueWorkflow": "जारी रखें"
+  ,"signOutConfirmationTitle": "साइन आउट करें?"
+  ,"signOutConfirmationMessage": "JB Solar Operations का उपयोग जारी रखने के लिए आपको फिर से साइन इन करना होगा।"
+  ,"statusLabels": {
+    "ACTIVE": "सक्रिय",
+    "SUCCESS": "सफल",
+    "REGISTERED": "पंजीकृत",
+    "UPLOADED": "अपलोड किया गया",
+    "PENDING": "लंबित",
+    "PENDING_PAYMENT": "भुगतान लंबित",
+    "EXPIRED": "समाप्त",
+    "INACTIVE": "निष्क्रिय",
+    "REFUNDED": "वापस किया गया",
+    "FAILED": "विफल",
+    "REJECTED": "अस्वीकृत",
+    "CANCELLED": "रद्द",
+    "EXPIRING_SOON": "जल्द समाप्त होगा",
+    "UNKNOWN": "अज्ञात"
+  },
+  "welcomeBack": "वापसी पर स्वागत है",
+  "openProfile": "प्रोफ़ाइल खोलें",
+  "startPolicyHint": "किसान के लिए नई पॉलिसी बनाएँ।",
+  "startNow": "अभी शुरू करें",
+  "resume": "जारी रखें",
+  "statTotal": "कुल",
+  "statActive": "सक्रिय",
+  "statPending": "लंबित",
+  "seeAll": "सभी देखें",
+  "noRecentPolicies": "हाल की कोई पॉलिसी नहीं",
+  "themePreferenceSaveFailed": "थीम सेटिंग सहेजी नहीं जा सकी। कृपया फिर से प्रयास करें।"
+}

@@ -89,17 +89,58 @@ export type Payment = {
   invoiceId?: string;
 };
 
+export type PhonePeOrder = {
+  paymentNumber: string;
+  merchantId: string;
+  orderId: string;
+  token: string;
+};
+
 export type Invoice = {
-  id: string;
+  id?: string;
+  documentType?: 'TAX_INVOICE' | 'CREDIT_NOTE';
   invoiceNumber: string;
-  policyId: string;
+  policyId?: string;
   policyNumber: string;
-  paymentId: string;
+  paymentId?: string;
+  originalInvoiceNumber?: string;
+  originalInvoiceDate?: string;
+  creditNoteReason?: string;
   invoiceDate: string;
   amount: number;
   gstAmount: number;
   totalAmount: number;
   createdAt: string;
+  lineItems?: {
+    description: string;
+    subText?: string;
+    sacCode?: string;
+    quantity?: number;
+    unit?: string;
+    rate: number | string;
+    taxableValue?: number | string;
+  }[];
+  customerGstin?: string;
+  placeOfSupplyState?: string;
+  placeOfSupplyStateCode?: string;
+  supplierLegalName?: string;
+  supplierGstin?: string;
+  supplierPan?: string;
+  supplierAddress?: string;
+  supplierMobile?: string;
+  supplierEmail?: string;
+  reverseCharge?: boolean;
+  sacCode?: string;
+  supportContact?: string;
+  authorizedSignatory?: string;
+  terms?: string[];
+  irn?: string;
+  ackNo?: string;
+  ackDate?: string;
+  eInvoiceSignedQr?: string;
+  verificationUrl?: string;
+  policyStartDate?: string;
+  policyEndDate?: string;
   startDate?: string;
   endDate?: string;
   pumpPowerHp?: number;
@@ -109,6 +150,7 @@ export type Invoice = {
   durationMonths?: number;
   gstPercentage?: number;
   farmerName?: string;
+  farmerCode?: string;
   customerCode?: string;
   farmerMobile?: string | null;
   farmerAddress?: string;
@@ -117,10 +159,17 @@ export type Invoice = {
   vendorMobile?: string | null;
   vendorEmail?: string | null;
   paymentNumber?: string | null;
+  paymentStatus: 'PENDING' | 'SUCCESS' | 'FAILED' | 'REFUNDED';
   paymentMethod?: string | null;
   gateway?: string | null;
+  gatewayOrderId?: string | null;
   gatewayPaymentId?: string | null;
   paidAt?: string | null;
+};
+
+export type PaymentStatusInvoiceResponse = {
+  status: 'PENDING' | 'SUCCESS' | 'FAILED' | 'REFUNDED';
+  invoice: Invoice | null;
 };
 
 export type PolicyFilePurpose = 'CUSTOMER_SIGNATURE' | 'PUMP_SET_IMAGE';
@@ -140,6 +189,8 @@ export type FileMetadata = {
   contentType: string;
   fileSize: number;
   uploadedAt: string;
+  viewUrl?: string;
+  viewUrlExpiresAt?: string;
 };
 
 export type ApiPage<T> = {

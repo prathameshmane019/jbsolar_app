@@ -1,0 +1,192 @@
+{
+  "appName": "JB Solar Agent",
+  "home": "Home",
+  "farmers": "Farmers",
+  "policies": "Policies",
+  "profile": "Profile",
+  "retry": "Retry",
+  "cancel": "Cancel",
+  "clear": "Clear",
+  "loading": "Loading",
+  "updating": "Updating",
+  "offline": "You're offline — showing last loaded data",
+  "paymentPending": "Payment pending",
+  "lastChecked": "Last checked",
+  "theme": "Theme",
+  "language": "Language",
+  "light": "Light",
+  "dark": "Dark",
+  "system": "System",
+  "english": "English",
+  "hindi": "Hindi",
+  "marathi": "Marathi",
+  "confirmExit": "Leave this workflow?",
+  "confirmExitMessage": "Your completed steps and entered data will be kept while this app remains open.",
+  "leave": "Leave"
+  ,"dashboardTitle": "Dashboard"
+  ,"startNewPolicy": "Start new policy"
+  ,"needsAttention": "Needs attention"
+  ,"recentPolicies": "Recent policies"
+  ,"viewAll": "View all"
+  ,"accountDetails": "Account details"
+  ,"registeredMobile": "Registered mobile"
+  ,"agentId": "Agent ID"
+  ,"status": "Status"
+  ,"company": "Company"
+  ,"vendor": "Vendor"
+  ,"vendorCode": "Vendor code"
+  ,"appUpdates": "App updates"
+  ,"signOut": "Sign out"
+  ,"fieldRegistration": "Field registration"
+  ,"solarPumpPolicy": "Solar pump policy"
+  ,"previousStep": "Previous step"
+  ,"farmerListSubtitle": "Farmers registered by your agent account"
+  ,"searchFarmersPlaceholder": "Search name, ID, mobile or location"
+  ,"farmersCount_one": "{{count}} farmer"
+  ,"farmersCount_other": "{{count}} farmers"
+  ,"farmersRegistered": "registered"
+  ,"farmersFound": "found"
+  ,"farmersUnavailable": "Farmers unavailable"
+  ,"noMatchingFarmers": "No matching farmers"
+  ,"noFarmersRegistered": "No farmers registered yet"
+  ,"farmersEmptyDescription": "Farmers you register will be available here with their policy history."
+  ,"registerFarmer": "Register a farmer"
+  ,"clearSearch": "Clear search"
+  ,"farmerDetails": "Farmer details"
+  ,"farmerRecord": "Farmer record"
+  ,"farmerId": "Farmer ID"
+  ,"mobile": "Mobile"
+  ,"location": "Village / Taluka / District"
+  ,"address": "Address"
+  ,"aadhaar": "Aadhaar"
+  ,"registeredOn": "Registered"
+  ,"notProvided": "Not provided"
+  ,"farmerDetailsUnavailable": "Farmer details unavailable"
+  ,"policyHistoryUnavailable": "Policy history unavailable"
+  ,"noPoliciesForFarmer": "No policies yet"
+  ,"farmerPolicyEmptyDescription": "Policies for this farmer will appear here."
+  ,"farmerNotFound": "Farmer not found"
+  ,"farmerNotFoundDescription": "This record may have been removed or is not assigned to your agent account."
+  ,"backToFarmers": "Back to farmers"
+  ,"totalPremium": "Total premium"
+  ,"pumpHead": "Pump / head"
+  ,"baseAndGst": "Base / GST"
+  ,"coverageDates": "Coverage dates"
+  ,"policyRecords": "Policy records"
+  ,"newPolicy": "New policy"
+  ,"searchPoliciesPlaceholder": "Search farmer, policy number or plan"
+  ,"all": "All"
+  ,"active": "Active"
+  ,"pending": "Pending"
+  ,"policiesUnavailable": "Policies unavailable"
+  ,"noMatchingPolicies": "No matching policies"
+  ,"resetFilters": "Reset filters"
+  ,"noPolicies": "No policies yet"
+  ,"startPolicyDescription": "Start a new field registration to issue a policy for a farmer."
+  ,"policyRecord": "POLICY RECORD"
+  ,"policyDetails": "Policy Details"
+  ,"retrievingPolicy": "Retrieving policy details from server…"
+  ,"activeCoverage": "Active Coverage"
+  ,"pendingVerification": "Pending Verification"
+  ,"coverageActiveDescription": "Solar warranty & insurance active"
+  ,"pendingPolicyDescription": "Registration requires payment completion"
+  ,"policyDetailsDescription": "Review the policy record for current details"
+  ,"finishPolicyActivation": "Finish Policy Activation"
+  ,"policyActivationDescription": "Complete image evidence and verify payment to issue the final active policy and downloadable invoice for the farmer."
+  ,"continueCompletePolicy": "Continue & Complete Policy"
+  ,"taxInvoice": "Tax Invoice"
+  ,"invoiceNumber": "Invoice Number"
+  ,"paidAmount": "Paid Amount"
+  ,"supplierDetails": "Supplier details"
+  ,"supportContact": "Support contact"
+  ,"supplierLegalName": "Supplier"
+  ,"supplierGstin": "Supplier GSTIN"
+  ,"supplierPan": "Supplier PAN"
+  ,"supplierAddress": "Registered address"
+  ,"supplierMobile": "Supplier mobile"
+  ,"supplierEmail": "Supplier email"
+  ,"customerId": "Customer ID"
+  ,"customerGstin": "Customer GSTIN"
+  ,"billedTo": "Billed to"
+  ,"placeOfSupply": "Place of supply"
+  ,"sacCode": "SAC code"
+  ,"reverseCharge": "Reverse charge"
+  ,"authorizedSignatory": "Authorized signatory"
+  ,"computerGenerated": "Computer-generated invoice"
+  ,"invoiceTerms": "Terms and conditions"
+  ,"irn": "IRN"
+  ,"acknowledgement": "Acknowledgement"
+  ,"verificationUrl": "Verification URL"
+  ,"taxableAmount": "Taxable amount"
+  ,"amountInWords": "Amount in words"
+  ,"cgst": "CGST"
+  ,"sgst": "SGST"
+  ,"igst": "IGST"
+  ,"roundOff": "Round off"
+  ,"notConfigured": "Not configured"
+  ,"yes": "Yes"
+  ,"no": "No"
+  ,"saving": "Saving…"
+  ,"preparing": "Preparing…"
+  ,"sharePdf": "Share PDF"
+  ,"loadingOfficialInvoice": "Loading official tax invoice…"
+  ,"farmer": "Farmer"
+  ,"policy": "Policy"
+  ,"pumpSite": "Pump / Site"
+  ,"premium": "Premium"
+  ,"dates": "Dates"
+  ,"baseAmount": "Base amount"
+  ,"gstAmount": "GST amount"
+  ,"inclusiveOfGst": "Inclusive of GST"
+  ,"startDate": "Start date"
+  ,"endDate": "End date"
+  ,"noMatchingFarmersDescription": "No farmers found for “{{query}}”. Try a name, customer ID, mobile number, village, taluka or district."
+  ,"farmerRefreshWarning": "Could not refresh farmer records. Showing the last available data."
+  ,"loadingPolicySummaries": "Loading policy summaries"
+  ,"policySummariesUnavailable": "Policy summaries unavailable · Retry"
+  ,"policyCount_one": "{{count}} policy"
+  ,"policyCount_other": "{{count}} policies"
+  ,"noMatchingPoliciesDescription": "No policies found for “{{query}}”. Try another search or status filter."
+  ,"noPoliciesForFilter": "No policies match this status filter."
+  ,"startPolicy": "Start a policy"
+  ,"createPolicyAccessibility": "Create a new policy"
+  ,"download": "Download"
+  ,"plan": "Plan"
+  ,"pumpPowerHp": "Pump power (HP)"
+  ,"motorHeadMeters": "Motor head (m)"
+  ,"backToPolicies": "Back to policies"
+  ,"dashboardGreeting": "Hello, {{name}}"
+  ,"fieldOperations": "Field operations"
+  ,"agent": "Agent"
+  ,"profileUnavailable": "Agent profile unavailable"
+  ,"continueWorkflow": "Continue"
+  ,"signOutConfirmationTitle": "Sign out?"
+  ,"signOutConfirmationMessage": "You will need to sign in again to continue using JB Solar Operations."
+  ,"statusLabels": {
+    "ACTIVE": "Active",
+    "SUCCESS": "Success",
+    "REGISTERED": "Registered",
+    "UPLOADED": "Uploaded",
+    "PENDING": "Pending",
+    "PENDING_PAYMENT": "Pending payment",
+    "EXPIRED": "Expired",
+    "INACTIVE": "Inactive",
+    "REFUNDED": "Refunded",
+    "FAILED": "Failed",
+    "REJECTED": "Rejected",
+    "CANCELLED": "Cancelled",
+    "EXPIRING_SOON": "Expiring soon",
+    "UNKNOWN": "Unknown"
+  },
+  "welcomeBack": "Welcome back",
+  "openProfile": "Open profile",
+  "startPolicyHint": "Create a new policy for a farmer.",
+  "startNow": "Start now",
+  "resume": "Resume",
+  "statTotal": "Total",
+  "statActive": "Active",
+  "statPending": "Pending",
+  "seeAll": "See all",
+  "noRecentPolicies": "No recent policies",
+  "themePreferenceSaveFailed": "Could not save the theme preference. Please try again."
+}

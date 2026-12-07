@@ -3,6 +3,7 @@ import Constants from 'expo-constants';
 import { Platform } from 'react-native';
 
 import { useAuthStore } from '@/store/auth-store';
+import { normalizeApiError } from '@/lib/api-error';
 import type {
   AgentProfile,
   ApiPage,
@@ -11,7 +12,8 @@ import type {
   FileMetadata,
   Invoice,
   LoginResponse,
-  Payment,
+  PaymentStatusInvoiceResponse,
+  PhonePeOrder,
   Policy,
   PolicyFilePurpose,
   PolicyPlan,
@@ -50,10 +52,35 @@ function getDefaultApiBaseUrl(): string {
     : 'http://localhost:8080/api/v1';
 }
 
-const envUrl = process.env.EXPO_PUBLIC_API_URL?.trim();
+const envUrl = process.env.EXPO_PUBLIC_API_URL?.trim() || null;
 
-function getApiBaseUrl(): string {
-  if (!envUrl) return getDefaultApiBaseUrl().replace(/\/+$/, '');
+class ApiConfigurationError extends Error {
+  constructor() {
+    super('A secure server connection is not configured for this app. Contact your administrator.');
+    this.name = 'ApiConfigurationError';
+  }
+}
+
+function getApiBaseUrl(): string | null {
+  if (!envUrl) {
+    return __DEV__ ? getDefaultApiBaseUrl().replace(/\/+$/, '') : null;
+  }
+
+  let parsedUrl: URL;
+  try {
+    parsedUrl = new URL(envUrl);
+  } catch {
+    return null;
+  }
+
+  if (
+    parsedUrl.username ||
+    parsedUrl.password ||
+    !['http:', 'https:'].includes(parsedUrl.protocol) ||
+    (!__DEV__ && parsedUrl.protocol !== 'https:')
+  ) {
+    return null;
+  }
 
   const localUrl = envUrl.match(/^(https?:\/\/)(localhost|127\.0\.0\.1)(?=[:/]|$)/i);
   if (__DEV__ && Platform.OS !== 'web' && localUrl) {
@@ -69,12 +96,16 @@ function getApiBaseUrl(): string {
 export const apiBaseUrl = getApiBaseUrl();
 
 export const api = create({
-  baseURL: apiBaseUrl,
+  ...(apiBaseUrl ? { baseURL: apiBaseUrl } : {}),
   timeout: 20000,
   headers: { 'Content-Type': 'application/json' },
 });
 
 api.interceptors.request.use((config) => {
+  if (!apiBaseUrl) {
+    return Promise.reject(new ApiConfigurationError());
+  }
+
   const token = useAuthStore.getState().token;
  
   if (token) {
@@ -102,24 +133,46 @@ api.interceptors.response.use(
 );
 
 export function getApiErrorMessage(error: unknown): string {
-  if (isAxiosError(error)) {
-    if (error.code === 'ERR_NETWORK') {
-      return `Unable to connect to JB Solar service. Please check your network connection and try again.`;
-    }
-    if (error.code === 'ECONNABORTED') {
-      return `The server request timed out. Please check your connection and try again.`;
-    }
-
-    const responseData = error.response?.data; 
-    if (typeof responseData === 'object' && responseData !== null) {
-      const details = responseData as { message?: unknown; detail?: unknown; error?: unknown };
-      const message = details.message ?? details.detail ?? details.error;
-      if (typeof message === 'string' && message.length > 0) return message;
-    }
-    return error.message;
+  const normalized = normalizeApiError(error);
+  if (normalized.code === 'NETWORK') {
+    return 'Unable to connect to JB Solar. Check your internet connection and try again.';
+  }
+  if (normalized.code === 'TIMEOUT') {
+    return 'The request took too long. Check your connection and try again.';
   }
 
-  return error instanceof Error ? error.message : 'An unexpected error occurred.';
+  if (error instanceof ApiConfigurationError) return error.message;
+
+  if (isAxiosError(error)) {
+    if (error.code === 'ERR_NETWORK') {
+      return 'Unable to connect to JB Solar. Check your internet connection and try again.';
+    }
+    if (error.code === 'ECONNABORTED' || error.code === 'ETIMEDOUT') {
+      return 'The request took too long. Check your connection and try again.';
+    }
+
+    switch (error.response?.status) {
+      case 401:
+        return 'Your session has expired. Sign in again.';
+      case 403:
+        return 'You do not have permission to do this.';
+      case 404:
+        return 'This record could not be found.';
+      case 409:
+        return 'A record with these details already exists.';
+      case 422:
+        return 'Please check the entered details and try again.';
+      case 500:
+      case 502:
+      case 503:
+      case 504:
+        return 'JB Solar is temporarily unavailable. Please try again.';
+      default:
+        return 'We could not complete this request. Please try again.';
+    }
+  }
+
+  return 'We could not complete this request. Please try again.';
 }
 
 export async function loginAgent(credentials: {
@@ -203,6 +256,15 @@ export async function getPolicy(policyId: string): Promise<Policy> {
   const { data } = await api.get<Policy>(`/policies/${encodeURIComponent(policyId)}`);
   return data;
 }
+
+export async function getPolicyFiles(policyId: string): Promise<FileMetadata[]> {
+  const { data } = await api.get<FileMetadata[]>(
+    '/mobile/files',
+    { params: { resourceType: 'POLICY', resourceId: policyId } },
+  );
+  return data;
+}
+
 export type UpdatePolicyRequest = {
   id: string;
   farmerId: string;
@@ -234,25 +296,26 @@ export async function getPolicies(): Promise<Policy[]> {
   return policies;
 }
 
-export async function createPaymentOrder(policyId: string): Promise<Payment> {
-  const { data } = await api.post<Payment>(
-    `/policies/${encodeURIComponent(policyId)}/payments/dummy-order`,
+export async function createPhonePeOrder(policyId: string): Promise<PhonePeOrder> {
+  const { data } = await api.post<PhonePeOrder>(
+    `/policies/${encodeURIComponent(policyId)}/payments/phonepe-order`,
   );
   return data;
 }
 
-export async function simulateDummyPaymentSuccess(paymentId: string): Promise<Payment> {
-  const { data } = await api.post<Payment>(
-    `/payments/${encodeURIComponent(paymentId)}/simulate-success`,
+export async function getPaymentStatus(
+  paymentNumber: string,
+): Promise<PaymentStatusInvoiceResponse> {
+  const { data } = await api.get<PaymentStatusInvoiceResponse>(
+    `/payments/${encodeURIComponent(paymentNumber)}/status-with-invoice`,
   );
   return data;
 }
 
-export async function getInvoice(policyId: string, invoiceId?: string): Promise<Invoice> {
-  const path = invoiceId
-    ? `/invoices/${encodeURIComponent(invoiceId)}`
-    : `/policies/${encodeURIComponent(policyId)}/invoice`;
-  const { data } = await api.get<Invoice>(path);
+export async function getInvoice(policyId: string): Promise<Invoice> {
+  const { data } = await api.get<Invoice>(
+    `/policies/${encodeURIComponent(policyId)}/invoice`,
+  );
   return data;
 }
 

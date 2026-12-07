@@ -2,6 +2,7 @@ import { Redirect } from 'expo-router';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
 import { useAuthStore } from '@/store/auth-store';
+import { AppColors } from '@/constants/theme';
 
 export default function IndexScreen() {
   const isHydrated = useAuthStore((state) => state.isHydrated);
@@ -10,7 +11,7 @@ export default function IndexScreen() {
   if (!isHydrated) {
     return (
       <View style={styles.loading}>
-        <ActivityIndicator color="#285c3b" />
+        <ActivityIndicator color={AppColors.brand} />
       </View>
     );
   }

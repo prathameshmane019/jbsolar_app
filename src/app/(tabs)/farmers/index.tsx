@@ -1,38 +1,44 @@
-import {
-  Button,
-  ButtonText,
-  Card,
-  Heading,
-  HStack,
-  Input,
-  InputField,
-  Text,
-  VStack,
-} from '@gluestack-ui/themed';
 import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
-  ActivityIndicator,
   FlatList,
-  Pressable,
   RefreshControl,
   StyleSheet,
+  Text,
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { ChevronRightIcon, MapPinIcon, SearchIcon, UserIcon } from '@/components/ui/icons';
-import { AppColors } from '@/constants/theme';
+import {
+  Button,
+  EmptyState,
+  Header,
+  ListItem,
+  SearchBar,
+  Skeleton,
+  Banner,
+} from '@/components/ui';
 import { getAgentProfile, getApiErrorMessage, getFarmersRegisteredByAgent, getPolicies } from '@/lib/api';
 import { useAuthStore } from '@/store/auth-store';
+import { theme } from '@/theme';
 import type { Farmer } from '@/types';
+import { useTheme } from '@/theme/ThemeProvider';
+import { useTranslation } from 'react-i18next';
 
 export default function FarmersScreen() {
   const router = useRouter();
   const userId = useAuthStore((state) => state.userId);
   const mobile = useAuthStore((state) => state.mobile);
   const [search, setSearch] = useState('');
+  const [debouncedSearch, setDebouncedSearch] = useState('');
+  const { tokens } = useTheme();
+  const { t } = useTranslation('common');
+
+  useEffect(() => {
+    const timer = setTimeout(() => setDebouncedSearch(search), 300);
+    return () => clearTimeout(timer);
+  }, [search]);
 
   const profileQuery = useQuery({
     queryKey: ['agent-profile', userId, mobile],
@@ -59,7 +65,7 @@ export default function FarmersScreen() {
   });
 
   const farmers = useMemo(() => {
-    const query = search.trim().toLocaleLowerCase();
+    const query = debouncedSearch.trim().toLocaleLowerCase();
     const records = farmersQuery.data ?? [];
     if (!query) return records;
     return records.filter((farmer) =>
@@ -72,7 +78,8 @@ export default function FarmersScreen() {
         farmer.district,
       ].some((value) => value.toLocaleLowerCase().includes(query)),
     );
-  }, [farmersQuery.data, search]);
+  }, [debouncedSearch, farmersQuery.data]);
+
   const policyCounts = useMemo(() => {
     const counts = new Map<string, number>();
     policiesQuery.data?.forEach((policy) => {
@@ -92,59 +99,45 @@ export default function FarmersScreen() {
   const renderEmptyState = () => {
     if (profileQuery.isPending || (Boolean(agentId) && farmersQuery.isPending)) {
       return (
-        <VStack style={styles.stateCard} space="sm" alignItems="center">
-          <ActivityIndicator color={AppColors.brand} />
-          <Text style={styles.stateDescription}>Loading your farmer records…</Text>
-        </VStack>
+        <View style={styles.loadingState}>
+          <Skeleton height={18} width="70%" />
+          <Skeleton height={18} width="50%" />
+        </View>
       );
     }
 
     if (profileQuery.isError || farmersQuery.isError) {
       const error = profileQuery.error ?? farmersQuery.error;
       return (
-        <Card style={styles.stateCard}>
-          <VStack space="sm" alignItems="center">
-            <Heading size="sm" style={styles.stateTitle}>Farmers unavailable</Heading>
-            <Text style={styles.stateDescription}>{getApiErrorMessage(error)}</Text>
-            <Button onPress={refresh} style={styles.retryButton}>
-              <ButtonText style={styles.retryButtonText}>Try again</ButtonText>
-            </Button>
-          </VStack>
-        </Card>
+        <EmptyState
+          title={t('farmersUnavailable')}
+          description={getApiErrorMessage(error)}
+          action={{ label: t('retry'), onPress: refresh }}
+        />
       );
     }
 
-    if (search.trim()) {
+    if (debouncedSearch.trim()) {
       return (
-        <Card style={styles.stateCard}>
-          <VStack space="xs" alignItems="center">
-            <Heading size="sm" style={styles.stateTitle}>No matching farmers</Heading>
-            <Text style={styles.stateDescription}>Try a name, customer ID, mobile number, or village.</Text>
-          </VStack>
-        </Card>
+        <EmptyState
+          title={t('noMatchingFarmers')}
+          description={t('noMatchingFarmersDescription', { query: debouncedSearch.trim() })}
+          action={{ label: t('clearSearch'), onPress: () => setSearch('') }}
+        />
       );
     }
 
     return (
-      <Card style={styles.stateCard}>
-        <VStack space="sm" alignItems="center">
-          <View style={styles.emptyIcon}>
-            <UserIcon size={24} color={AppColors.brand} />
-          </View>
-          <Heading size="sm" style={styles.stateTitle}>No farmers registered yet</Heading>
-          <Text style={styles.stateDescription}>
-            Farmers you register will be available here with their policy history.
-          </Text>
-          <Button onPress={() => router.push('/workflow')} style={styles.retryButton}>
-            <ButtonText style={styles.retryButtonText}>Register a farmer</ButtonText>
-          </Button>
-        </VStack>
-      </Card>
+      <EmptyState
+        title={t('noFarmersRegistered')}
+        description={t('farmersEmptyDescription')}
+        action={{ label: t('registerFarmer'), onPress: () => router.push('/workflow') }}
+      />
     );
   };
 
   return (
-    <SafeAreaView style={styles.safeArea}>
+    <SafeAreaView style={[styles.safeArea, { backgroundColor: tokens.colors.background }]}>
       <FlatList
         data={farmers}
         keyExtractor={(farmer) => farmer.id}
@@ -153,66 +146,55 @@ export default function FarmersScreen() {
             farmer={item}
             policyCount={policyCounts.get(item.id)}
             onPress={() =>
-              router.push({ pathname: '/farmers/[id]', params: { id: item.id } })
+              router.push({
+                pathname: '/farmers/[id]',
+                params: { id: item.id },
+              })
             }
           />
         )}
         ListHeaderComponent={
-          <VStack space="md" style={styles.headerContent}>
-            <View>
-              <Text style={styles.eyebrow}>FIELD DIRECTORY</Text>
-              <Heading size="xl" style={styles.title}>Farmers</Heading>
-              <Text style={styles.subtitle}>Farmers registered by your agent account</Text>
-            </View>
+          <View style={styles.headerContent}>
+            <Header title={t('farmers')} subtitle={t('farmerListSubtitle')} />
             {(profileQuery.isError || farmersQuery.isError) && farmersQuery.data ? (
-              <Card style={styles.staleNotice}>
-                <Text style={styles.noticeText}>
-                  Could not refresh farmer records. Showing the last available data.
-                </Text>
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel="Retry loading farmer records"
-                  onPress={refresh}
-                >
-                  <Text style={styles.retryLink}>Retry</Text>
-                </Pressable>
-              </Card>
+              <Banner tone="warning">
+                {t('farmerRefreshWarning')}
+              </Banner>
             ) : null}
-            <View style={styles.searchBox}>
-              <SearchIcon size={18} color={AppColors.textMuted} />
-              <Input variant="outline" style={styles.searchInput}>
-                <InputField
-                  value={search}
-                  onChangeText={setSearch}
-                  placeholder="Search name, ID, mobile, or village"
-                  placeholderTextColor={AppColors.textSubtle}
-                  autoCapitalize="none"
-                  returnKeyType="search"
-                  accessibilityLabel="Search registered farmers"
-                  style={styles.searchText}
-                />
-              </Input>
-            </View>
+            {(profileQuery.isError || farmersQuery.isError) && farmersQuery.data ? (
+              <Button variant="text" onPress={refresh} style={styles.retryButton}>
+                {t('retry')}
+              </Button>
+            ) : null}
+            <SearchBar
+              value={search}
+              onChangeText={setSearch}
+              onClear={() => {
+                setSearch('');
+                setDebouncedSearch('');
+              }}
+              placeholder={t('searchFarmersPlaceholder')}
+            />
             {farmersQuery.data ? (
-              <HStack justifyContent="space-between" alignItems="center">
-                <Text style={styles.resultCount}>
-                  {farmers.length} {farmers.length === 1 ? 'farmer' : 'farmers'}
-                  {search.trim() ? ' found' : ' registered'}
+              <View style={styles.countRow}>
+                <Text style={[styles.resultCount, { color: tokens.colors.textPrimary }]}>
+                  {t('farmersCount', { count: farmers.length })}{' '}
+                  {debouncedSearch.trim() ? t('farmersFound') : t('farmersRegistered')}
                 </Text>
                 {policiesQuery.isPending ? (
-                  <Text style={styles.policyCountHint}>Loading policy summaries</Text>
+                  <Text style={[styles.hint, { color: tokens.colors.textSecondary }]}>{t('loadingPolicySummaries')}</Text>
                 ) : policiesQuery.isError ? (
-                  <Pressable
-                    accessibilityRole="button"
-                    accessibilityLabel="Retry loading policy summaries"
+                  <Button
+                    variant="text"
                     onPress={() => void policiesQuery.refetch()}
+                    accessibilityLabel={t('policySummariesUnavailable')}
                   >
-                    <Text style={styles.policyErrorHint}>Policy summaries unavailable · Retry</Text>
-                  </Pressable>
+                    {t('policySummariesUnavailable')}
+                  </Button>
                 ) : null}
-              </HStack>
+              </View>
             ) : null}
-          </VStack>
+          </View>
         }
         ListEmptyComponent={renderEmptyState}
         contentContainerStyle={styles.listContent}
@@ -221,8 +203,8 @@ export default function FarmersScreen() {
           <RefreshControl
             refreshing={isRefreshing}
             onRefresh={refresh}
-            tintColor={AppColors.brand}
-            colors={[AppColors.brand]}
+            tintColor={tokens.colors.primary}
+            colors={[tokens.colors.primary]}
           />
         }
         keyboardShouldPersistTaps="handled"
@@ -241,122 +223,38 @@ function FarmerRow({
   policyCount?: number;
   onPress: () => void;
 }) {
+  const { tokens } = useTheme();
+  const { t } = useTranslation('common');
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={`View ${farmer.fullName}'s farmer and policy details`}
+    <ListItem
+      title={farmer.fullName}
+      subtitle={`${farmer.customerCode} · ${farmer.mobile}`}
+      status="REGISTERED"
       onPress={onPress}
-      style={({ pressed }) => [styles.farmerRow, pressed && styles.rowPressed]}
-    >
-      <View style={styles.avatar}>
-        <UserIcon size={19} color={AppColors.brand} />
-      </View>
-      <VStack space="xs" style={styles.farmerCopy}>
-        <Text style={styles.farmerName} numberOfLines={1}>{farmer.fullName}</Text>
-        <Text style={styles.farmerMeta} numberOfLines={1}>
-          {farmer.customerCode} · {farmer.mobile}
+      trailing={
+        <Text style={[styles.policyCount, { color: tokens.colors.textSecondary }]}>
+          {policyCount === undefined
+            ? '—'
+            : t('policyCount', { count: policyCount })}
         </Text>
-        <HStack alignItems="center" space="xs">
-          <MapPinIcon size={13} color={AppColors.textMuted} />
-          <Text style={styles.location} numberOfLines={1}>
-            {[farmer.village, farmer.taluka, farmer.district].filter(Boolean).join(', ') || 'Location not provided'}
-          </Text>
-        </HStack>
-      </VStack>
-      <VStack alignItems="flex-end" space="xs">
-        <Text style={styles.policyCount}>
-          {policyCount === undefined ? '—' : policyCount}
-        </Text>
-        <Text style={styles.policyLabel}>policies</Text>
-      </VStack>
-      <ChevronRightIcon size={18} color={AppColors.textSubtle} />
-    </Pressable>
+      }
+    />
   );
 }
 
 const styles = StyleSheet.create({
-  safeArea: { flex: 1, backgroundColor: AppColors.bg },
-  listContent: { paddingHorizontal: 20, paddingBottom: 28, flexGrow: 1 },
-  headerContent: { paddingTop: 16, paddingBottom: 18 },
-  eyebrow: { color: AppColors.textMuted, fontSize: 10, fontWeight: '800', letterSpacing: 1.3 },
-  title: { color: AppColors.brand, fontSize: 26, fontWeight: '800', marginTop: 4 },
-  subtitle: { color: AppColors.textMuted, fontSize: 13, marginTop: 4 },
-  searchBox: {
-    minHeight: 50,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    paddingHorizontal: 12,
-    backgroundColor: AppColors.surface,
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: AppColors.border,
+  safeArea: { flex: 1 },
+  listContent: {
+    flexGrow: 1,
+    paddingHorizontal: theme.spacing[4],
+    paddingBottom: theme.spacing[8],
   },
-  searchInput: { flex: 1, borderWidth: 0, backgroundColor: 'transparent' },
-  searchText: { color: AppColors.brand, fontSize: 13 },
-  resultCount: { color: AppColors.brand, fontSize: 13, fontWeight: '700' },
-  policyCountHint: { color: AppColors.textMuted, fontSize: 11 },
-  policyErrorHint: { color: AppColors.error, fontSize: 11, fontWeight: '600' },
-  staleNotice: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 10,
-    padding: 12,
-    backgroundColor: AppColors.warningBg,
-    borderWidth: 1,
-    borderColor: AppColors.warningBorder,
-    borderRadius: 12,
-  },
-  noticeText: { flex: 1, color: AppColors.warning, fontSize: 12, lineHeight: 17 },
-  retryLink: { color: AppColors.brand, fontSize: 12, fontWeight: '800', padding: 4 },
-  farmerRow: {
-    minHeight: 84,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    paddingVertical: 12,
-    paddingHorizontal: 14,
-    backgroundColor: AppColors.surface,
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: AppColors.borderSubtle,
-  },
-  rowPressed: { opacity: 0.72 },
-  avatar: {
-    width: 42,
-    height: 42,
-    borderRadius: 14,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: AppColors.accentLight,
-  },
-  farmerCopy: { flex: 1, minWidth: 0 },
-  farmerName: { color: AppColors.brand, fontSize: 14, fontWeight: '800' },
-  farmerMeta: { color: AppColors.textMuted, fontSize: 11 },
-  location: { flex: 1, color: AppColors.textMuted, fontSize: 11 },
-  policyCount: { color: AppColors.brand, fontSize: 15, fontWeight: '800' },
-  policyLabel: { color: AppColors.textMuted, fontSize: 10 },
-  separator: { height: 8 },
-  stateCard: {
-    minHeight: 160,
-    justifyContent: 'center',
-    padding: 22,
-    backgroundColor: AppColors.surface,
-    borderRadius: 18,
-    borderWidth: 1,
-    borderColor: AppColors.border,
-  },
-  emptyIcon: {
-    width: 48,
-    height: 48,
-    borderRadius: 16,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: AppColors.accentLight,
-  },
-  stateTitle: { color: AppColors.brand, fontWeight: '800', textAlign: 'center' },
-  stateDescription: { color: AppColors.textMuted, fontSize: 13, lineHeight: 19, textAlign: 'center' },
-  retryButton: { minHeight: 44, paddingHorizontal: 18, borderRadius: 12, backgroundColor: AppColors.brand },
-  retryButtonText: { color: AppColors.accent, fontWeight: '800' },
+  headerContent: { gap: theme.spacing[4], paddingTop: theme.spacing[4], paddingBottom: theme.spacing[4] },
+  loadingState: { flex: 1, gap: theme.spacing[3], justifyContent: 'center', padding: theme.spacing[6] },
+  countRow: { minHeight: 40, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: theme.spacing[2] },
+  resultCount: { ...theme.typography.secondary, fontWeight: '500' },
+  hint: { ...theme.typography.caption },
+  retryButton: { alignSelf: 'flex-start' },
+  policyCount: { ...theme.typography.caption },
+  separator: { height: theme.spacing[2] },
 });

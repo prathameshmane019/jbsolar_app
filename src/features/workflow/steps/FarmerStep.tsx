@@ -1,165 +1,167 @@
-import { Button, ButtonText, Card, Heading, HStack, Text, VStack } from '@gluestack-ui/themed';
-import { View } from 'react-native';
+import { Text, View } from 'react-native';
 
+import { Banner, Button, Card } from '@/components/ui';
 import { Field } from '@/components/form-field';
-import { MapPinIcon, SearchIcon, UserIcon } from '@/components/ui/icons';
-import { AppColors } from '@/constants/theme';
-import { getApiErrorMessage } from '@/lib/api';
 
-import { ErrorMessage, MutationError, Section } from '../components/shared';
+import { MutationError, Section } from '../components/shared';
 import type { WorkflowController } from '../useWorkflow';
 import { styles } from '../workflow.styles';
+import { useTheme } from '@/theme/ThemeProvider';
 
 export function FarmerStep({ w }: { w: WorkflowController }) {
+  const { tokens } = useTheme();
   const {
-    searchValue, setSearchValue, farmerSearch, farmerForm, setFarmerForm,
-    farmerRegistration, canRegisterFarmer, chooseFarmer, registerFarmer,
+    searchValue,
+    setSearchValue,
+    farmerSearch,
+    farmerForm,
+    setFarmerForm,
+    farmerRegistration,
+    canRegisterFarmer,
+    chooseFarmer,
+    registerFarmer,
   } = w;
 
   return (
     <Section
-      title="1. Locate or Register Farmer"
-      subtitle="Search by 12-digit Aadhaar number to link the existing record or register a new farmer."
+      title="1. Farmer"
+      subtitle="Search by Aadhaar to use an existing farmer record or register a new farmer."
     >
-      <VStack space="md">
-        <VStack space="xs">
-          <Field
-            label="Farmer Aadhaar Number"
-            placeholder="Enter 12 digits (e.g. 123456789012)"
-            value={searchValue}
-            onChangeText={(v) => setSearchValue(v.replace(/\D/g, '').slice(0, 12))}
-            keyboardType="numeric"
-            helperText={
-              searchValue.length > 0 && searchValue.length < 12
-                ? `${12 - searchValue.length} more digits needed`
-                : searchValue.length === 12
-                  ? '12 digits entered'
-                  : undefined
-            }
-          />
-          <Button
-            variant="outline"
-            isDisabled={!/^\d{12}$/.test(searchValue) || farmerSearch.isPending}
-            onPress={() => farmerSearch.mutate(searchValue.trim())}
-            style={styles.searchButton}
-          >
-            <HStack alignItems="center" space="xs">
-              <SearchIcon size={16} color={AppColors.brand} strokeWidth={2.2} />
-              <ButtonText style={styles.searchButtonText}>
-                {farmerSearch.isPending ? 'Searching Records…' : 'Search Aadhaar Records'}
-              </ButtonText>
-            </HStack>
-          </Button>
-        </VStack>
+      <View style={styles.stepContent}>
+        <Field
+          label="Farmer Aadhaar number"
+          placeholder="Enter 12 digits"
+          value={searchValue}
+          onChangeText={(value) => setSearchValue(value.replace(/\D/g, '').slice(0, 12))}
+          keyboardType="numeric"
+          maskSensitive
+          helperText={
+            searchValue.length > 0 && searchValue.length < 12
+              ? `${12 - searchValue.length} more digits needed`
+              : searchValue.length === 12
+                ? '12 digits entered'
+                : undefined
+          }
+        />
+        <Button
+          variant="secondary"
+          disabled={!/^\d{12}$/.test(searchValue) || farmerSearch.isPending}
+          loading={farmerSearch.isPending}
+          loadingText="Searching records…"
+          onPress={() => farmerSearch.mutate(searchValue.trim())}
+        >
+          Search Aadhaar records
+        </Button>
 
         {farmerSearch.isError ? (
-          <ErrorMessage message={getApiErrorMessage(farmerSearch.error)} />
+          <MutationError error={farmerSearch.error} />
         ) : null}
 
         {farmerSearch.isSuccess && farmerSearch.data.length > 0 ? (
-          <VStack space="sm">
-            <Text style={styles.resultKicker}>MATCHING FARMER RECORD FOUND</Text>
+          <View style={styles.stepContent}>
+            <Text style={[styles.resultKicker, { color: tokens.colors.textSecondary }]}>MATCHING FARMER RECORDS</Text>
             {farmerSearch.data.map((record) => (
-              <Card key={record.id} style={styles.farmerMatchCard}>
-                <HStack alignItems="center" space="sm" style={{ marginBottom: 8 }}>
-                  <View style={styles.farmerAvatar}>
-                    <UserIcon size={18} color={AppColors.brand} strokeWidth={2.2} />
-                  </View>
-                  <VStack space="xs" style={{ flex: 1 }}>
-                    <Heading size="sm" style={styles.farmerNameHeading}>{record.fullName}</Heading>
-                    <Text style={styles.farmerMeta}>{record.customerCode} · {record.mobile}</Text>
-                  </VStack>
-                </HStack>
-                <HStack alignItems="center" space="xs" style={{ marginBottom: 12 }}>
-                  <MapPinIcon size={14} color={AppColors.textMuted} strokeWidth={2} />
-                  <Text style={styles.farmerAddress}>
-                    {record.village}, {record.taluka}, {record.district}
+              <Card key={record.id}>
+                <View style={styles.matchCopy}>
+                  <Text style={[styles.matchName, { color: tokens.colors.textPrimary }]}>{record.fullName}</Text>
+                  <Text style={[styles.matchMeta, { color: tokens.colors.textSecondary }]}>
+                    {record.customerCode} · {record.mobile}
                   </Text>
-                </HStack>
-                <Button onPress={() => chooseFarmer(record)} style={styles.primaryButton}>
-                  <ButtonText>Continue with this Farmer ›</ButtonText>
+                  <Text style={[styles.matchAddress, { color: tokens.colors.textSecondary }]}>
+                    {[record.village, record.taluka, record.district].filter(Boolean).join(', ')}
+                  </Text>
+                </View>
+                <Button variant="secondary" onPress={() => chooseFarmer(record)}>
+                  Continue with this farmer
                 </Button>
               </Card>
             ))}
-          </VStack>
+          </View>
         ) : null}
 
         {farmerSearch.isSuccess && farmerSearch.data.length === 0 ? (
-          <VStack space="md" style={styles.newFarmerFormBox}>
-            <View style={styles.newFarmerNotice}>
-              <Text style={styles.newFarmerNoticeTitle}>Farmer not found with this Aadhaar</Text>
-              <Text style={styles.newFarmerNoticeSub}>
-                Complete the registration details below to create a new farmer profile in JB Solar.
-              </Text>
-            </View>
+          <View style={styles.stepContent}>
+            <Banner tone="info">
+              No farmer was found with this Aadhaar. Enter the details below to register a new
+              farmer.
+            </Banner>
 
-            <Text style={styles.formSectionHeader}>PERSONAL INFORMATION</Text>
+            <Text style={[styles.formSectionHeader, { color: tokens.colors.textSecondary }]}>
+              PERSONAL INFORMATION
+            </Text>
             <Field
-              label="Full Name"
+              label="Full name"
               placeholder="Farmer full legal name"
               value={farmerForm.fullName}
-              onChangeText={(v) => setFarmerForm((f) => ({ ...f, fullName: v }))}
+              onChangeText={(value) => setFarmerForm((form) => ({ ...form, fullName: value }))}
             />
             <Field
-              label="Mobile Number"
+              label="Mobile number"
               placeholder="10-digit mobile number"
               prefix="+91 "
               value={farmerForm.mobile}
-              onChangeText={(v) =>
-                setFarmerForm((f) => ({ ...f, mobile: v.replace(/\D/g, '').slice(0, 10) }))
+              onChangeText={(value) =>
+                setFarmerForm((form) => ({
+                  ...form,
+                  mobile: value.replace(/\D/g, '').slice(0, 10),
+                }))
               }
               keyboardType="numeric"
             />
             <Field
-              label="Aadhaar Number"
+              label="Aadhaar number"
               placeholder="12 digits"
               value={farmerForm.aadhaarNumber ?? ''}
-              onChangeText={(v) =>
-                setFarmerForm((f) => ({ ...f, aadhaarNumber: v.replace(/\D/g, '').slice(0, 12) }))
+              onChangeText={(value) =>
+                setFarmerForm((form) => ({
+                  ...form,
+                  aadhaarNumber: value.replace(/\D/g, '').slice(0, 12),
+                }))
               }
               keyboardType="numeric"
+              maskSensitive
             />
 
-            <Text style={[styles.formSectionHeader, { marginTop: 8 }]}>FARM / RESIDENCE LOCATION</Text>
+            <Text style={[styles.formSectionHeader, { color: tokens.colors.textSecondary }]}>
+              FARM / RESIDENCE LOCATION
+            </Text>
             <Field
               label="Village"
               placeholder="Village name"
               value={farmerForm.village}
-              onChangeText={(v) => setFarmerForm((f) => ({ ...f, village: v }))}
+              onChangeText={(value) => setFarmerForm((form) => ({ ...form, village: value }))}
             />
             <Field
               label="Taluka"
               placeholder="Taluka / Tehsil"
               value={farmerForm.taluka}
-              onChangeText={(v) => setFarmerForm((f) => ({ ...f, taluka: v }))}
+              onChangeText={(value) => setFarmerForm((form) => ({ ...form, taluka: value }))}
             />
             <Field
               label="District"
               placeholder="District"
               value={farmerForm.district}
-              onChangeText={(v) => setFarmerForm((f) => ({ ...f, district: v }))}
+              onChangeText={(value) => setFarmerForm((form) => ({ ...form, district: value }))}
             />
             <Field
-              label="Address / Street"
-              placeholder="Plot / Survey number / Address"
+              label="Address / street"
+              placeholder="Plot / survey number / address"
               value={farmerForm.address}
-              onChangeText={(v) => setFarmerForm((f) => ({ ...f, address: v }))}
+              onChangeText={(value) => setFarmerForm((form) => ({ ...form, address: value }))}
             />
 
             <MutationError error={farmerRegistration.error} />
-
             <Button
-              isDisabled={!canRegisterFarmer || farmerRegistration.isPending}
+              disabled={!canRegisterFarmer}
+              loading={farmerRegistration.isPending}
+              loadingText="Registering farmer…"
               onPress={registerFarmer}
-              style={styles.primaryButton}
             >
-              <ButtonText>
-                {farmerRegistration.isPending ? 'Registering Farmer…' : 'Register Farmer & Proceed ›'}
-              </ButtonText>
+              Register farmer and continue
             </Button>
-          </VStack>
+          </View>
         ) : null}
-      </VStack>
+      </View>
     </Section>
   );
 }

@@ -1,74 +1,86 @@
-import { Button, ButtonText, Card, Heading, HStack, Text, VStack } from '@gluestack-ui/themed';
-import { ActivityIndicator, Pressable, View } from 'react-native';
+import { useMemo } from 'react';
+import { Pressable, Text, View } from 'react-native';
 
+import { Button, Card, EmptyState, FilterChips, Skeleton, StatusPill } from '@/components/ui';
 import { Field } from '@/components/form-field';
-import { CheckIcon, UserIcon } from '@/components/ui/icons';
-import { AppColors } from '@/constants/theme';
-import { getApiErrorMessage } from '@/lib/api';
-
-import type { PolicyPlan } from '@/types';
+import { formatCurrency, theme } from '@/theme';
 
 import { ErrorMessage, MutationError, Section } from '../components/shared';
 import { HEAD_PRESETS, HP_PRESETS } from '../helpers';
 import type { WorkflowController } from '../useWorkflow';
-import { styles } from '../workflow.styles';
+import { useTheme } from '@/theme/ThemeProvider';
 
 export function SystemStep({ w }: { w: WorkflowController }) {
+  const { tokens } = useTheme();
   const {
-    farmer, currentPolicy, pendingFarmerPolicies, resumePendingPolicy,
-    powerHp, setPowerHp, headMeters, setHeadMeters,
-    plansQuery, selectedPlan, setSelectedPlan,
-    policyCreation, policyUpdate, canCreatePolicy, isCompletingExisting, startPolicy,
+    farmer,
+    currentPolicy,
+    pendingFarmerPolicies,
+    resumePendingPolicy,
+    powerHp,
+    setPowerHp,
+    headMeters,
+    setHeadMeters,
+    plansQuery,
+    selectedPlan,
+    setSelectedPlan,
+    policyCreation,
+    policyUpdate,
+    canCreatePolicy,
+    isCompletingExisting,
+    startPolicy,
   } = w;
 
   const farmerName = farmer?.fullName ?? currentPolicy?.farmerName ?? 'farmer';
   const isSaving = policyCreation.isPending || policyUpdate.isPending;
+  const hasValidPower = Number.isFinite(Number(powerHp)) && Number(powerHp) > 0;
+  const hasValidHead = Number.isFinite(Number(headMeters)) && Number(headMeters) > 0;
 
   return (
     <Section
-      title="2. Pump Set & Policy Plan"
-      subtitle={`Assign solar pump specifications${
-        isCompletingExisting ? '' : ' and select a coverage plan'
-      } for ${farmerName}.`}
+      title="2. Pump and plan"
+      subtitle={`Enter the pump details${isCompletingExisting ? '' : ' and choose coverage'} for ${farmerName}.`}
     >
-      <VStack space="md">
+      <View style={styles.content}>
         {farmer ? (
-          <Card style={styles.selectedFarmerBadge}>
-            <HStack alignItems="center" space="sm">
-              <UserIcon size={16} color={AppColors.brand} strokeWidth={2.2} />
-              <VStack space="xs" style={{ flex: 1 }}>
-                <Text style={styles.selectedFarmerName}>{farmer.fullName}</Text>
-                <Text style={styles.selectedFarmerSub}>
-                  {farmer.village}, {farmer.district} · {farmer.mobile}
-                </Text>
-              </VStack>
-            </HStack>
+          <Card variant="subtle">
+            <Text style={[styles.farmerName, { color: tokens.colors.textPrimary }]}>{farmer.fullName}</Text>
+            <Text style={[styles.secondary, { color: tokens.colors.textSecondary }]}>
+              {[farmer.village, farmer.district].filter(Boolean).join(', ')} · {farmer.mobile}
+            </Text>
           </Card>
         ) : null}
 
         {pendingFarmerPolicies.length ? (
-          <Card style={styles.pendingPoliciesCard}>
-            <VStack space="xs">
-              <Heading size="sm" style={styles.pendingCardHeading}>
-                Existing Pending Policy Found
-              </Heading>
-              <Text style={styles.pendingCardSub}>
-                This farmer already has a pending policy. You can resume it instead of creating a duplicate.
+          <Card>
+            <View style={styles.content}>
+              <View style={styles.pendingHeader}>
+                <Text style={[styles.sectionTitle, { color: tokens.colors.textPrimary }]}>
+                  Pending policy found
+                </Text>
+                <StatusPill status="PENDING" />
+              </View>
+              <Text style={[styles.secondary, { color: tokens.colors.textSecondary }]}>
+                Resume an existing policy instead of creating a duplicate.
               </Text>
-              {pendingFarmerPolicies.map((p) => (
-                <Button key={p.id} onPress={() => resumePendingPolicy(p)} style={styles.resumePendingBtn}>
-                  <ButtonText style={styles.resumePendingBtnText}>
-                    Resume {p.policyNumber} (₹{p.totalAmount.toLocaleString('en-IN')})
-                  </ButtonText>
+              {pendingFarmerPolicies.map((pending) => (
+                <Button
+                  key={pending.id}
+                  variant="secondary"
+                  onPress={() => resumePendingPolicy(pending)}
+                >
+                  <Text style={[theme.typography.button, { color: tokens.colors.primary }]}>
+                    Resume {pending.policyNumber} · {formatCurrency(pending.totalAmount)}
+                  </Text>
                 </Button>
               ))}
-            </VStack>
+            </View>
           </Card>
         ) : null}
 
         <PresetField
-          label="Pump Motor Power (HP)"
-          placeholder="Enter HP (e.g. 5)"
+          label="Pump power"
+          placeholder="Enter pump power"
           suffix="HP"
           value={powerHp}
           onChange={setPowerHp}
@@ -76,31 +88,37 @@ export function SystemStep({ w }: { w: WorkflowController }) {
           presetSuffix="HP"
         />
         <PresetField
-          label="Operational Head (Meters)"
-          placeholder="Enter meters (e.g. 50)"
-          suffix="meters"
+          label="Motor head"
+          placeholder="Enter motor head"
+          suffix="m"
           value={headMeters}
           onChange={setHeadMeters}
           presets={HEAD_PRESETS}
           presetSuffix="m"
         />
 
-        {/* Plans are only needed when creating a brand-new policy */}
         {!isCompletingExisting ? (
-          <VStack space="xs" style={{ marginTop: 6 }}>
-            <Text style={styles.formSectionHeader}>SELECT POLICY COVERAGE PLAN</Text>
+          <View style={styles.content}>
+            <Text style={[styles.groupLabel, { color: tokens.colors.textSecondary }]}>
+              POLICY PLAN
+            </Text>
             {plansQuery.isPending ? (
-              <HStack alignItems="center" space="sm" style={{ paddingVertical: 12 }}>
-                <ActivityIndicator color={AppColors.brand} size="small" />
-                <Text style={styles.mutedText}>Loading plans…</Text>
-              </HStack>
+              <View style={styles.content}>
+                <Skeleton height={72} />
+                <Skeleton height={72} />
+              </View>
             ) : plansQuery.isError ? (
-              <VStack space="sm">
-                <ErrorMessage message={getApiErrorMessage(plansQuery.error)} />
-                <Button variant="outline" onPress={() => plansQuery.refetch()}>
-                  <ButtonText>Retry Plans</ButtonText>
+              <View style={styles.content}>
+                <ErrorMessage message="Policy plans are unavailable right now." />
+                <Button
+                  variant="secondary"
+                  loading={plansQuery.isFetching}
+                  loadingText="Loading plans…"
+                  onPress={() => void plansQuery.refetch()}
+                >
+                  Retry plans
                 </Button>
-              </VStack>
+              </View>
             ) : plansQuery.data?.length ? (
               plansQuery.data.map((plan) => (
                 <PlanCard
@@ -111,33 +129,47 @@ export function SystemStep({ w }: { w: WorkflowController }) {
                 />
               ))
             ) : (
-              <Text style={styles.mutedText}>No active policy plans found.</Text>
+              <EmptyState
+                title="No active plans"
+                description="Contact your administrator to make a plan available."
+              />
             )}
-          </VStack>
+          </View>
+        ) : null}
+
+        {!hasValidPower ? (
+          <Text style={[styles.validationHint, { color: tokens.colors.warning }]}>
+            Enter a pump power greater than zero.
+          </Text>
+        ) : null}
+        {!hasValidHead ? (
+          <Text style={[styles.validationHint, { color: tokens.colors.warning }]}>
+            Enter a motor head greater than zero.
+          </Text>
+        ) : null}
+        {!isCompletingExisting && !selectedPlan ? (
+          <Text style={[styles.validationHint, { color: tokens.colors.warning }]}>
+            Select a policy plan to continue.
+          </Text>
         ) : null}
 
         <MutationError error={policyCreation.error} />
         <MutationError error={policyUpdate.error} />
 
         <Button
-          isDisabled={!canCreatePolicy || isSaving}
+          disabled={!canCreatePolicy}
+          loading={isSaving}
+          loadingText="Saving policy…"
           onPress={startPolicy}
-          style={styles.primaryButton}
         >
-          <ButtonText>
-            {isSaving
-              ? 'Saving Policy…'
-              : isCompletingExisting
-                ? 'Save Pump Details & Continue ›'
-                : 'Generate Policy & Continue ›'}
-          </ButtonText>
+          {isCompletingExisting ? 'Save pump details and continue' : 'Create policy and continue'}
         </Button>
-      </VStack>
+      </View>
     </Section>
   );
 }
 
-type Props = {
+type PresetFieldProps = {
   label: string;
   placeholder: string;
   suffix: string;
@@ -147,10 +179,22 @@ type Props = {
   presetSuffix: string;
 };
 
-/** Numeric input with "Quick Select" chips underneath. Used for HP and head. */
-function PresetField({ label, placeholder, suffix, value, onChange, presets, presetSuffix }: Props) {
+function PresetField({
+  label,
+  placeholder,
+  suffix,
+  value,
+  onChange,
+  presets,
+  presetSuffix,
+}: PresetFieldProps) {
+  const options = useMemo(
+    () => presets.map((preset) => ({ value: preset, label: `${preset} ${presetSuffix}` })),
+    [presetSuffix, presets],
+  );
+
   return (
-    <VStack space="xs">
+    <View style={styles.content}>
       <Field
         label={label}
         placeholder={placeholder}
@@ -159,21 +203,8 @@ function PresetField({ label, placeholder, suffix, value, onChange, presets, pre
         keyboardType="numeric"
         suffix={suffix}
       />
-      <HStack space="xs" style={styles.presetRow}>
-        <Text style={styles.presetLabel}>Quick Select:</Text>
-        {presets.map((preset) => (
-          <Pressable
-            key={preset}
-            onPress={() => onChange(preset)}
-            style={[styles.presetChip, value === preset && styles.presetChipActive]}
-          >
-            <Text style={[styles.presetChipText, value === preset && styles.presetChipTextActive]}>
-              {preset} {presetSuffix}
-            </Text>
-          </Pressable>
-        ))}
-      </HStack>
-    </VStack>
+      <FilterChips options={options} value={value} onChange={onChange} />
+    </View>
   );
 }
 
@@ -182,10 +213,11 @@ function PlanCard({
   isSelected,
   onSelect,
 }: {
-  plan: PolicyPlan;
+  plan: NonNullable<WorkflowController['plansQuery']['data']>[number];
   isSelected: boolean;
   onSelect: () => void;
 }) {
+  const { tokens } = useTheme();
   const total = plan.price * (1 + plan.gstPercentage / 100);
 
   return (
@@ -193,36 +225,37 @@ function PlanCard({
       accessibilityRole="radio"
       accessibilityState={{ checked: isSelected }}
       onPress={onSelect}
-      style={styles.planCardWrapper}
     >
-      <Card style={[styles.planCard, isSelected && styles.planCardSelected]}>
-        <HStack alignItems="flex-start" justifyContent="space-between">
-          <VStack space="xs" style={{ flex: 1, marginRight: 10 }}>
-            <HStack alignItems="center" space="xs">
-              <Heading size="sm" style={styles.planName}>{plan.name}</Heading>
-              <View style={styles.durationPill}>
-                <Text style={styles.durationPillText}>{plan.durationMonths} Mos</Text>
-              </View>
-            </HStack>
-            <Text style={styles.planDesc}>{plan.description}</Text>
-          </VStack>
-          <View style={[styles.radioCircle, isSelected && styles.radioCircleSelected]}>
-            {isSelected ? <CheckIcon size={12} color="#ffffff" strokeWidth={3} /> : null}
-          </View>
-        </HStack>
-
-        <View style={styles.planDivider} />
-
-        <HStack alignItems="center" justifyContent="space-between">
-          <VStack>
-            <Text style={styles.planPriceLabel}>Total Amount</Text>
-            <Text style={styles.planPrice}>
-              ₹{total.toLocaleString('en-IN', { maximumFractionDigits: 2 })}
-            </Text>
-          </VStack>
-          <Text style={styles.gstTag}>Includes {plan.gstPercentage}% GST</Text>
-        </HStack>
+      <Card variant={isSelected ? 'selected' : 'default'}>
+        <View style={styles.planHeader}>
+          <Text style={[styles.planName, { color: tokens.colors.textPrimary }]}>{plan.name}</Text>
+          <Text style={[styles.secondary, { color: tokens.colors.textSecondary }]}>{plan.durationMonths} months</Text>
+        </View>
+        {plan.description ? <Text style={[styles.secondary, { color: tokens.colors.textSecondary }]}>{plan.description}</Text> : null}
+        <View style={styles.planFooter}>
+          <Text style={[styles.planPrice, { color: tokens.colors.primary }]}>{formatCurrency(total)}</Text>
+          <Text style={[styles.secondary, { color: tokens.colors.textSecondary }]}>Includes {plan.gstPercentage}% GST</Text>
+        </View>
       </Card>
     </Pressable>
   );
 }
+
+const styles = {
+  content: { gap: theme.spacing[3] },
+  pendingHeader: {
+    flexDirection: 'row' as const,
+    alignItems: 'center' as const,
+    justifyContent: 'space-between' as const,
+    gap: theme.spacing[2],
+  },
+  farmerName: { color: theme.colors.text.primary, ...theme.typography.label },
+  secondary: { color: theme.colors.text.secondary, ...theme.typography.secondary },
+  sectionTitle: { color: theme.colors.text.primary, ...theme.typography.heading },
+  groupLabel: { color: theme.colors.text.secondary, ...theme.typography.caption, letterSpacing: 0.6 },
+  validationHint: { color: theme.colors.warning.default, ...theme.typography.secondary },
+  planHeader: { flexDirection: 'row' as const, alignItems: 'center' as const, justifyContent: 'space-between' as const, gap: theme.spacing[3] },
+  planName: { flex: 1, color: theme.colors.text.primary, ...theme.typography.label },
+  planFooter: { flexDirection: 'row' as const, alignItems: 'center' as const, justifyContent: 'space-between' as const, gap: theme.spacing[2], marginTop: theme.spacing[3] },
+  planPrice: { color: theme.colors.primary.dark, ...theme.typography.heading },
+};

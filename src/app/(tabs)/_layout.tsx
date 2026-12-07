@@ -1,44 +1,69 @@
 import { Tabs } from 'expo-router';
-import { Platform, View, StyleSheet } from 'react-native';
+import { Text, View, StyleSheet } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { HomeIcon, PolicyIcon, SearchIcon, UserIcon } from '@/components/ui/icons';
-import { AppColors } from '@/constants/theme';
+import { FarmersIcon, HomeIcon, PolicyIcon, UserIcon } from '@/components/ui/icons';
+import { theme } from '@/theme';
+import { useTheme } from '@/theme/ThemeProvider';
+import { useTranslation } from 'react-i18next';
 
 export default function AgentTabsLayout() {
+  const { tokens } = useTheme();
+  const { t } = useTranslation('common');
+  const insets = useSafeAreaInsets();
+  const iconWrapSize = {
+    width: tokens.size.touchTarget,
+    height: tokens.spacing[6],
+  };
   return (
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: AppColors.accent,
-        tabBarInactiveTintColor: '#8fa38c',
+        tabBarActiveTintColor: tokens.colors.primary,
+        tabBarInactiveTintColor: tokens.colors.textSecondary,
         tabBarStyle: {
-          height: Platform.select({ ios: 88, default: 68 }),
-          paddingTop: 10,
-          paddingBottom: Platform.select({ ios: 28, default: 10 }),
-          backgroundColor: AppColors.brand,
-          borderTopColor: '#244c3c',
+          height: tokens.size.control + tokens.spacing[1] + insets.bottom,
+          paddingBottom: insets.bottom + tokens.spacing[2],
+          backgroundColor: tokens.colors.surface,
+          borderTopColor: tokens.colors.border,
           borderTopWidth: 1,
-          elevation: 10,
-          shadowColor: '#000000',
-          shadowOffset: { width: 0, height: -3 },
-          shadowOpacity: 0.12,
-          shadowRadius: 8,
+          elevation: 0,
+          shadowOpacity: 0,
         },
-        tabBarLabelStyle: {
-          fontSize: 11,
-          fontWeight: '700',
-          marginTop: 2,
+        tabBarItemStyle: {
+          minHeight: tokens.size.touchTarget,
         },
-        sceneStyle: { backgroundColor: AppColors.bg },
+        tabBarLabel: ({ color, focused, children }) => (
+          <Text
+            numberOfLines={1}
+            ellipsizeMode="tail"
+            style={[
+              styles.tabLabel,
+              { color, fontWeight: focused ? '700' : '500' },
+            ]}
+          >
+            {children}
+          </Text>
+        ),
+        tabBarIconStyle: {
+          marginTop: tokens.spacing[1],
+        },
+        sceneStyle: { backgroundColor: tokens.colors.background },
       }}
     >
       <Tabs.Screen
         name="dashboard"
         options={{
-          title: 'Home',
+          title: t('home'),
           tabBarIcon: ({ color, focused }) => (
-            <View style={[styles.iconWrap, focused && styles.iconWrapActive]}>
-              <HomeIcon size={21} color={color} strokeWidth={focused ? 2.4 : 1.8} />
+            <View
+              style={[
+                styles.iconWrap,
+                iconWrapSize,
+                focused && { backgroundColor: tokens.colors.primaryTint },
+              ]}
+            >
+              <HomeIcon size={tokens.size.icon} color={color} strokeWidth={focused ? 2 : 1.8} />
             </View>
           ),
         }}
@@ -46,10 +71,16 @@ export default function AgentTabsLayout() {
       <Tabs.Screen
         name="farmers/index"
         options={{
-          title: 'Farmers',
+          title: t('farmers'),
           tabBarIcon: ({ color, focused }) => (
-            <View style={[styles.iconWrap, focused && styles.iconWrapActive]}>
-              <SearchIcon size={21} color={color} strokeWidth={focused ? 2.4 : 1.8} />
+            <View
+              style={[
+                styles.iconWrap,
+                iconWrapSize,
+                focused && { backgroundColor: tokens.colors.primaryTint },
+              ]}
+            >
+              <FarmersIcon size={tokens.size.icon} color={color} strokeWidth={focused ? 2 : 1.8} />
             </View>
           ),
         }}
@@ -57,10 +88,16 @@ export default function AgentTabsLayout() {
       <Tabs.Screen
         name="policies"
         options={{
-          title: 'Policies',
+          title: t('policies'),
           tabBarIcon: ({ color, focused }) => (
-            <View style={[styles.iconWrap, focused && styles.iconWrapActive]}>
-              <PolicyIcon size={21} color={color} strokeWidth={focused ? 2.4 : 1.8} />
+            <View
+              style={[
+                styles.iconWrap,
+                iconWrapSize,
+                focused && { backgroundColor: tokens.colors.primaryTint },
+              ]}
+            >
+              <PolicyIcon size={tokens.size.icon} color={color} strokeWidth={focused ? 2 : 1.8} />
             </View>
           ),
         }}
@@ -68,26 +105,18 @@ export default function AgentTabsLayout() {
       <Tabs.Screen
         name="profile"
         options={{
-          title: 'Profile',
+          title: t('profile'),
           tabBarIcon: ({ color, focused }) => (
-            <View style={[styles.iconWrap, focused && styles.iconWrapActive]}>
-              <UserIcon size={21} color={color} strokeWidth={focused ? 2.4 : 1.8} />
+            <View
+              style={[
+                styles.iconWrap,
+                iconWrapSize,
+                focused && { backgroundColor: tokens.colors.primaryTint },
+              ]}
+            >
+              <UserIcon size={tokens.size.icon} color={color} strokeWidth={focused ? 2 : 1.8} />
             </View>
           ),
-        }}
-      />
-      <Tabs.Screen
-        name="farmers/[id]"
-        options={{
-          href: null,
-          tabBarStyle: { display: 'none' },
-        }}
-      />
-      <Tabs.Screen
-        name="policy/[id]"
-        options={{
-          href: null,
-          tabBarStyle: { display: 'none' },
         }}
       />
     </Tabs>
@@ -98,11 +127,12 @@ const styles = StyleSheet.create({
   iconWrap: {
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: 2,
-    paddingHorizontal: 12,
-    borderRadius: 16,
+    borderRadius: theme.radius.control,
   },
-  iconWrapActive: {
-    backgroundColor: 'rgba(197, 232, 108, 0.12)',
+  tabLabel: {
+    ...theme.typography.caption,
+    includeFontPadding: false,
+    maxWidth: '100%',
+    textAlign: 'center',
   },
 });

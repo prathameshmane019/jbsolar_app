@@ -1,5 +1,5 @@
 import type { LocalAttachment } from '@/lib/files';
-import type { Farmer, FarmerRequest, Policy, PolicyFilePurpose } from '@/types';
+import type { Farmer, FarmerRequest, FileMetadata, Policy, PolicyFilePurpose } from '@/types';
 
 // ── Types ──────────────────────────────────────────────────────────
 export type Step = 'farmer' | 'system' | 'evidence' | 'payment' | 'complete';
@@ -51,15 +51,14 @@ export function farmerToRequest(record: Farmer, aadhaarFallback: string): Farmer
   };
 }
 
-export function getResumeStep(p: Policy): Step {
+export function getResumeStep(p: Policy, files: FileMetadata[] = []): Step {
   if (p.status === 'ACTIVE') return 'complete';
 
   const hasPumpDetails = Number(p.pumpPowerHp) > 0 && Number(p.motorHeadMeters) > 0;
   if (!hasPumpDetails) return 'system';
 
-  // If your Policy type exposes uploaded files, check them here:
-  // const hasEvidence = p.files?.some(f => f.purpose === 'CUSTOMER_SIGNATURE') &&
-  //                     p.files?.some(f => f.purpose === 'PUMP_SET_IMAGE');
-  // return hasEvidence ? 'payment' : 'evidence';
-  return 'evidence';
+  const uploadedPurposes = new Set(files.map((file) => file.purpose));
+  return uploadedPurposes.has('CUSTOMER_SIGNATURE') && uploadedPurposes.has('PUMP_SET_IMAGE')
+    ? 'payment'
+    : 'evidence';
 }

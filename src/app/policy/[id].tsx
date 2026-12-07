@@ -10,7 +10,6 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import {
   ActivityIndicator,
-  Alert,
   Pressable,
   StyleSheet,
   View,
@@ -27,6 +26,8 @@ import {
   UserIcon,
   ZapIcon,
 } from '@/components/ui/icons';
+import { Card, StatusPill } from '@/components/ui';
+import { useFeedback } from '@/components/feedback-provider';
 import { AppColors } from '@/constants/theme';
 import { getApiErrorMessage, getInvoice, getPolicy } from '@/lib/api';
 import {
@@ -35,10 +36,13 @@ import {
   shareInvoicePdf,
 } from '@/lib/invoice-pdf';
 import type { Invoice } from '@/types';
+import { formatCurrency, formatDate, formatStatus, getStatusTone, statusKey, theme } from '@/theme';
+import { useTheme } from '@/theme/ThemeProvider';
+import { useTranslation } from 'react-i18next';
 
 const formatInr = (value?: number | null) =>
   typeof value === 'number'
-    ? `₹${value.toLocaleString('en-IN', { maximumFractionDigits: 2 })}`
+    ? formatCurrency(value)
     : '—';
 
 export default function PolicyDetailsScreen() {
@@ -46,6 +50,9 @@ export default function PolicyDetailsScreen() {
   const insets = useSafeAreaInsets();
   const { id } = useLocalSearchParams<{ id: string }>();
   const [invoiceAction, setInvoiceAction] = useState<'share' | 'download' | null>(null);
+  const { showToast } = useFeedback();
+  const { tokens } = useTheme();
+  const { t } = useTranslation('common');
 
   const policyQuery = useQuery({
     queryKey: ['policy', id],
@@ -75,14 +82,14 @@ export default function PolicyDetailsScreen() {
     if (router.canGoBack()) {
       router.back();
     } else {
-      router.replace('/policies');
+      router.replace('/(tabs)/policies');
     }
   };
 
   const handleInvoicePdf = async (targetInvoice: Invoice, action: 'share' | 'download') => {
     if (invoiceAction) return;
     if (!policy) {
-      Alert.alert('Details Unavailable', 'Policy record is still loading. Please try again.');
+      showToast('Policy details are still loading. Please try again.', 'info');
       return;
     }
 
@@ -94,179 +101,171 @@ export default function PolicyDetailsScreen() {
       } else {
         const saved = await downloadInvoicePdf(pdfFile, targetInvoice.invoiceNumber);
         if (saved) {
-          Alert.alert('Invoice Saved', 'The official invoice PDF was saved to your device.');
+          showToast('Invoice saved to your device.');
         }
       }
     } catch (error) {
-      Alert.alert(
-        action === 'share' ? 'Could Not Share Invoice' : 'Could Not Save Invoice',
-        getApiErrorMessage(error),
+      console.error(`Could not ${action} invoice PDF.`, error);
+      showToast(
+        action === 'share'
+          ? 'Could not share the invoice. Please try again.'
+          : 'Could not save the invoice. Please try again.',
+        'error',
       );
     } finally {
       setInvoiceAction(null);
     }
   };
 
-  const statusColors = isActive
-    ? { title: '#166534', sub: '#15803d' }
-    : { title: '#854d0e', sub: '#a16207' };
+  const statusPalette = policy
+    ? tokens.colors.status[getStatusTone(policy.status)]
+    : tokens.colors.status.neutral;
 
   return (
-    <SafeAreaView style={styles.safeArea} edges={['top', 'left', 'right']}>
+    <SafeAreaView style={[styles.safeArea, { backgroundColor: tokens.colors.background }]} edges={['top', 'left', 'right']}>
       {/* Top Header */}
-      <View style={styles.header}>
+      <View style={[styles.header, { backgroundColor: tokens.colors.surface, borderBottomColor: tokens.colors.border }]}>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Back to policies"
+          accessibilityLabel={t('backToPolicies')}
           onPress={handleBack}
           hitSlop={8}
-          style={styles.backButton}
+          style={[
+            styles.backButton,
+            { backgroundColor: tokens.colors.surface, borderColor: tokens.colors.border },
+          ]}
         >
-          <ArrowLeftIcon size={20} color={AppColors.brand} strokeWidth={2.4} />
+          <ArrowLeftIcon size={20} color={tokens.colors.primary} strokeWidth={1.8} />
         </Pressable>
         <View style={styles.headerText}>
-          <Text style={styles.eyebrow}>POLICY RECORD</Text>
-          <Heading size="md" style={styles.headerTitle} numberOfLines={1}>
-            {policy ? policy.policyNumber : 'Policy Details'}
+          <Text style={[styles.eyebrow, { color: tokens.colors.textSecondary }]}>{t('policyRecord')}</Text>
+          <Heading size="md" style={[styles.headerTitle, { color: tokens.colors.primary }]} numberOfLines={1}>
+            {policy ? policy.policyNumber : t('policyDetails')}
           </Heading>
         </View>
       </View>
 
       <ScrollView
-        contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 32 }]}
+        contentContainerStyle={[
+          styles.content,
+          { backgroundColor: tokens.colors.background, paddingBottom: insets.bottom + 32 },
+        ]}
         showsVerticalScrollIndicator={false}
       >
         {policyQuery.isPending ? (
-          <View style={[styles.card, styles.stateCard]}>
-            <ActivityIndicator color={AppColors.brand} size="large" />
-            <Text style={styles.subtitle}>Retrieving policy details from server…</Text>
-          </View>
+          <Card style={styles.stateCard}>
+            <ActivityIndicator color={tokens.colors.primary} size="large" />
+            <Text style={[styles.subtitle, { color: tokens.colors.textSecondary }]}>{t('retrievingPolicy')}</Text>
+          </Card>
         ) : policyQuery.isError ? (
-          <View style={[styles.card, styles.stateCard]}>
-            <Text style={styles.errorText}>{getApiErrorMessage(policyQuery.error)}</Text>
-            <Button onPress={() => void policyQuery.refetch()} style={styles.primaryButton}>
-              <ButtonText>Retry</ButtonText>
+          <Card style={styles.stateCard}>
+            <Text style={[styles.errorText, { color: tokens.colors.error }]}>{getApiErrorMessage(policyQuery.error)}</Text>
+            <Button
+              onPress={() => void policyQuery.refetch()}
+              style={[styles.primaryButton, { backgroundColor: tokens.colors.primary }]}
+            >
+              <ButtonText style={{ color: tokens.colors.onPrimary }}>{t('retry')}</ButtonText>
             </Button>
-          </View>
+          </Card>
         ) : policy ? (
           <View style={styles.stack}>
             {/* Status Banner */}
             <View
               style={[
                 styles.statusBanner,
-                isActive
-                  ? styles.statusBannerActive
-                  : isPending
-                    ? styles.statusBannerPending
-                    : styles.statusBannerOther,
+                { backgroundColor: statusPalette.background, borderColor: tokens.colors.border },
               ]}
             >
               <View style={styles.statusLeft}>
                 {isActive ? (
-                  <CheckCircleIcon size={24} color={statusColors.title} strokeWidth={2.4} />
+                  <CheckCircleIcon size={24} color={statusPalette.text} strokeWidth={1.8} />
                 ) : (
-                  <ClockIcon size={24} color={statusColors.title} strokeWidth={2.4} />
+                  <ClockIcon size={24} color={statusPalette.text} strokeWidth={1.8} />
                 )}
                 <View style={styles.statusTextWrap}>
-                  <Text style={[styles.statusBannerTitle, { color: statusColors.title }]}>
-                    {isActive ? 'Active Coverage' : 'Pending Verification'}
-                  </Text>
-                  <Text style={[styles.statusBannerSub, { color: statusColors.sub }]}>
+                  <Text style={[styles.statusBannerTitle, { color: statusPalette.text }]}>
                     {isActive
-                      ? 'Solar warranty & insurance active'
-                      : 'Registration requires payment completion'}
+                      ? t('activeCoverage')
+                      : isPending
+                        ? t('pendingVerification')
+                        : t(statusKey(policy?.status ?? ''), { defaultValue: formatStatus(policy?.status ?? '') })}
+                  </Text>
+                  <Text style={[styles.statusBannerSub, { color: statusPalette.text }]}>
+                    {isActive
+                      ? t('coverageActiveDescription')
+                      : isPending
+                        ? t('pendingPolicyDescription')
+                        : t('policyDetailsDescription')}
                   </Text>
                 </View>
               </View>
 
-              <View
-                style={[
-                  styles.statusPill,
-                  isActive ? styles.statusPillActive : styles.statusPillPending,
-                ]}
-              >
-                <Text
-                  style={[
-                    styles.statusPillText,
-                    isActive ? styles.statusPillTextActive : styles.statusPillTextPending,
-                  ]}
-                >
-                  {policy.status}
-                </Text>
-              </View>
+              <StatusPill status={policy.status} />
             </View>
 
             {/* Tax Invoice */}
             {invoice ? (
-              <View style={[styles.card, styles.invoiceCard]}>
+              <Card style={styles.invoiceCard}>
                 <View style={styles.rowBetween}>
                   <View style={styles.inlineGroup}>
-                    <PolicyIcon size={16} color={AppColors.brand} strokeWidth={2.2} />
-                    <Heading size="sm" style={styles.invoiceHeading}>
-                      Tax Invoice
+                    <PolicyIcon size={16} color={tokens.colors.primary} strokeWidth={1.8} />
+                    <Heading size="sm" style={[styles.invoiceHeading, { color: tokens.colors.primary }]}>
+                    {t('taxInvoice')}
                     </Heading>
                   </View>
-                  <Text style={styles.invoiceDate}>{invoice.invoiceDate}</Text>
+                  <Text style={[styles.invoiceDate, { color: tokens.colors.textSecondary }]}>{formatDate(invoice.invoiceDate)}</Text>
                 </View>
 
-                <View style={styles.rowBetween}>
-                  <View style={styles.invoiceCol}>
-                    <Text style={styles.invoiceNumLabel}>Invoice Number</Text>
-                    <Text style={styles.invoiceNum} numberOfLines={1}>
-                      {invoice.invoiceNumber}
-                    </Text>
-                  </View>
-                  <View style={[styles.invoiceCol, styles.alignEnd]}>
-                    <Text style={styles.invoiceNumLabel}>Paid Amount</Text>
-                    <Text style={styles.invoiceTotal}>{formatInr(invoice.totalAmount)}</Text>
-                  </View>
+                <View style={styles.invoiceDetails}>
+                  <DetailItem label={t('invoiceNumber')} value={invoice.invoiceNumber} />
+                  <DetailItem label={t('farmer')} value={invoice.farmerName || policy?.farmerName || t('notConfigured')} />
+                  <DetailItem label={t('policy')} value={invoice.policyNumber || policy?.policyNumber || t('notConfigured')} />
+                  <DetailItem label={t('paidAmount')} value={formatInr(invoice.totalAmount)} highlight />
                 </View>
 
-                <View style={styles.divider} />
+                <View style={[styles.divider, { backgroundColor: tokens.colors.divider }]} />
 
                 <View style={styles.invoiceActionsRow}>
                   <Button
                     onPress={() => void handleInvoicePdf(invoice, 'download')}
                     isDisabled={invoiceAction !== null}
-                    style={styles.invoiceActionBtn}
+                    style={[styles.invoiceActionBtn, { backgroundColor: tokens.colors.primary }]}
                   >
                     <View style={styles.btnInner}>
-                      <DownloadIcon size={16} color="#ffffff" strokeWidth={2.4} />
-                      <ButtonText style={styles.invoiceBtnText} numberOfLines={1}>
-                        {invoiceAction === 'download' ? 'Saving…' : 'Download'}
+                      <DownloadIcon size={16} color={tokens.colors.onPrimary} strokeWidth={1.8} />
+                      <ButtonText style={[styles.invoiceBtnText, { color: tokens.colors.onPrimary }]} numberOfLines={1}>
+                        {invoiceAction === 'download' ? t('saving') : t('download')}
                       </ButtonText>
                     </View>
                   </Button>
 
                   <Button
-                    variant="outline"
                     onPress={() => void handleInvoicePdf(invoice, 'share')}
                     isDisabled={invoiceAction !== null}
-                    style={styles.invoiceShareBtn}
+                    style={[styles.invoiceShareBtn, { borderColor: tokens.colors.border, backgroundColor: tokens.colors.surface }]}
                   >
                     <View style={styles.btnInner}>
-                      <ShareIcon size={16} color={AppColors.brand} strokeWidth={2.4} />
-                      <ButtonText style={styles.invoiceShareBtnText} numberOfLines={1}>
-                        {invoiceAction === 'share' ? 'Preparing…' : 'Share PDF'}
+                      <ShareIcon size={16} color={tokens.colors.primary} strokeWidth={1.8} />
+                      <ButtonText style={[styles.invoiceShareBtnText, { color: tokens.colors.primary }]} numberOfLines={1}>
+                        {invoiceAction === 'share' ? t('preparing') : t('sharePdf')}
                       </ButtonText>
                     </View>
                   </Button>
                 </View>
-              </View>
+              </Card>
             ) : invoiceQuery.isPending && isActive ? (
-              <View style={[styles.card, styles.invoiceLoadingCard]}>
-                <ActivityIndicator color={AppColors.brand} size="small" />
-                <Text style={styles.subtitle}>Loading official tax invoice…</Text>
-              </View>
+              <Card style={styles.invoiceLoadingCard}>
+                <ActivityIndicator color={tokens.colors.primary} size="small" />
+                <Text style={[styles.subtitle, { color: tokens.colors.textSecondary }]}>{t('loadingOfficialInvoice')}</Text>
+              </Card>
             ) : null}
 
             {/* Pending Action */}
             {isPending ? (
-              <View style={styles.pendingActionCard}>
-                <Text style={styles.pendingActionTitle}>Finish Policy Activation</Text>
-                <Text style={styles.pendingActionSub}>
-                  Complete image evidence and verify payment to issue the final active policy and
-                  downloadable invoice for the farmer.
+              <Card variant="warning" style={styles.pendingActionCard}>
+                <Text style={[styles.pendingActionTitle, { color: statusPalette.text }]}>{t('finishPolicyActivation')}</Text>
+                <Text style={[styles.pendingActionSub, { color: statusPalette.text }]}>
+                  {t('policyActivationDescription')}
                 </Text>
                 <Button
                   onPress={() =>
@@ -275,52 +274,52 @@ export default function PolicyDetailsScreen() {
                       params: { policyId: policy.id },
                     })
                   }
-                  style={styles.primaryActionButton}
+                  style={[styles.primaryActionButton, { backgroundColor: tokens.colors.primary }]}
                 >
-                  <ButtonText style={styles.primaryActionText}>
-                    Continue & Complete Policy ›
+                  <ButtonText style={[styles.primaryActionText, { color: tokens.colors.onPrimary }]}>
+                    {t('continueCompletePolicy')}
                   </ButtonText>
                 </Button>
-              </View>
+              </Card>
             ) : null}
 
-            {/* Customer Information */}
-            <Section title="Customer Information" icon={<UserIcon size={16} color={AppColors.brand} strokeWidth={2.2} />}>
-              <DetailItem label="Farmer Name" value={policy.farmerName} highlight />
-              <DetailItem label="Customer Reference" value={policy.customerCode} />
+            <Section title={t('farmer')} icon={<UserIcon size={16} color={tokens.colors.primary} strokeWidth={1.8} />}>
+              <DetailItem label={t('farmer')} value={policy.farmerName} highlight />
+              <DetailItem label={t('farmerId')} value={policy.customerCode} />
             </Section>
 
-            {/* Pump Specifications */}
-            <Section title="Solar Pump Specifications" icon={<ZapIcon size={16} color={AppColors.brand} strokeWidth={2.2} />}>
-              <DetailItem label="Pump Motor Capacity" value={`${policy.pumpPowerHp} HP`} highlight />
-              <DetailItem label="Operational Head" value={`${policy.motorHeadMeters} Meters`} />
-              <DetailItem label="Equipment Type" value="Solar Agricultural Water Pumping System" />
+            <Section title={t('policy')} icon={<PolicyIcon size={16} color={tokens.colors.primary} strokeWidth={1.8} />}>
+              <DetailItem label={t('policy')} value={policy.policyNumber} highlight />
+              <DetailItem label={t('plan')} value={policy.planName} />
             </Section>
 
-            {/* Plan & Coverage */}
-            <Section title="Coverage & Plan Details" icon={<PolicyIcon size={16} color={AppColors.brand} strokeWidth={2.2} />}>
-              <DetailItem label="Plan Name" value={policy.planName} />
-              <DetailItem label="Coverage Term" value={`${policy.startDate} → ${policy.endDate}`} />
+            <Section title={t('pumpSite')} icon={<ZapIcon size={16} color={tokens.colors.primary} strokeWidth={1.8} />}>
+              <DetailItem label={t('pumpPowerHp')} value={`${policy.pumpPowerHp} HP`} highlight />
+              <DetailItem label={t('motorHeadMeters')} value={`${policy.motorHeadMeters} m`} />
             </Section>
 
-            {/* Financial Summary */}
-            <Section title="Financial Summary">
+            <Section title={t('premium')}>
               <View style={styles.priceRow}>
-                <Text style={styles.priceLabel}>Base Premium</Text>
-                <Text style={styles.priceVal}>{formatInr(policy.amount)}</Text>
+                <Text style={[styles.priceLabel, { color: tokens.colors.textSecondary }]}>{t('baseAmount')}</Text>
+                <Text style={[styles.priceVal, { color: tokens.colors.textPrimary }]}>{formatInr(policy.amount)}</Text>
               </View>
               <View style={styles.priceRow}>
-                <Text style={styles.priceLabel}>Applicable GST</Text>
-                <Text style={styles.priceVal}>{formatInr(policy.gstAmount)}</Text>
+                <Text style={[styles.priceLabel, { color: tokens.colors.textSecondary }]}>{t('gstAmount')}</Text>
+                <Text style={[styles.priceVal, { color: tokens.colors.textPrimary }]}>{formatInr(policy.gstAmount)}</Text>
               </View>
-              <View style={styles.divider} />
+              <View style={[styles.divider, { backgroundColor: tokens.colors.divider }]} />
               <View style={styles.totalRow}>
                 <View>
-                  <Text style={styles.totalLabel}>Total Premium</Text>
-                  <Text style={styles.totalSub}>Inclusive of GST</Text>
+                  <Text style={[styles.totalLabel, { color: tokens.colors.textPrimary }]}>{t('totalPremium')}</Text>
+                  <Text style={[styles.totalSub, { color: tokens.colors.textSecondary }]}>{t('inclusiveOfGst')}</Text>
                 </View>
-                <Text style={styles.totalVal}>{formatInr(policy.totalAmount)}</Text>
+                <Text style={[styles.totalVal, { color: tokens.colors.primary }]}>{formatInr(policy.totalAmount)}</Text>
               </View>
+            </Section>
+
+            <Section title={t('dates')}>
+              <DetailItem label={t('startDate')} value={formatDate(policy.startDate)} />
+              <DetailItem label={t('endDate')} value={formatDate(policy.endDate)} />
             </Section>
           </View>
         ) : null}
@@ -338,16 +337,17 @@ function Section({
   icon?: React.ReactNode;
   children: React.ReactNode;
 }) {
+  const { tokens } = useTheme();
   return (
-    <View style={[styles.card, styles.sectionCard]}>
+    <Card style={styles.sectionCard}>
       <View style={styles.sectionHeader}>
         {icon}
-        <Heading size="sm" style={styles.sectionTitle}>
+        <Heading size="sm" style={[styles.sectionTitle, { color: tokens.colors.primary }]}>
           {title}
         </Heading>
       </View>
       <View style={styles.sectionBody}>{children}</View>
-    </View>
+    </Card>
   );
 }
 
@@ -360,10 +360,20 @@ function DetailItem({
   value: string;
   highlight?: boolean;
 }) {
+  const { tokens } = useTheme();
   return (
     <View style={styles.detailRow}>
-      <Text style={styles.detailLabel}>{label}</Text>
-      <Text style={[styles.detailValue, highlight && styles.detailValueHighlight]}>{value}</Text>
+      <Text style={[styles.detailLabel, { color: tokens.colors.textSecondary }]}>{label}</Text>
+      <Text
+        style={[
+          styles.detailValue,
+          {
+            color: highlight ? tokens.colors.primary : tokens.colors.textPrimary,
+          },
+        ]}
+      >
+        {value}
+      </Text>
     </View>
   );
 }
@@ -388,7 +398,7 @@ const styles = StyleSheet.create({
   backButton: {
     width: 40,
     height: 40,
-    borderRadius: 12,
+    borderRadius: theme.radius.control,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: AppColors.surface,
@@ -402,15 +412,15 @@ const styles = StyleSheet.create({
   },
   eyebrow: {
     color: AppColors.textMuted,
-    fontSize: 10,
+    fontSize: 12,
     fontWeight: '800',
     letterSpacing: 1.3,
     lineHeight: 14,
   },
   headerTitle: {
     color: AppColors.brand,
-    fontSize: 18,
-    fontWeight: '800',
+    fontSize: 24,
+    fontWeight: '600',
     lineHeight: 24,
   },
 
@@ -422,14 +432,6 @@ const styles = StyleSheet.create({
   stack: {
     gap: 14,
   },
-  card: {
-    margin: 0,
-    borderRadius: 18,
-    padding: 16,
-    backgroundColor: AppColors.surface,
-    borderWidth: 1,
-    borderColor: AppColors.border,
-  },
   rowBetween: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -440,9 +442,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-  },
-  alignEnd: {
-    alignItems: 'flex-end',
   },
   divider: {
     height: 1,
@@ -459,20 +458,20 @@ const styles = StyleSheet.create({
   },
   subtitle: {
     color: AppColors.textMuted,
-    fontSize: 12,
-    lineHeight: 18,
+    fontSize: 14,
+    lineHeight: 20,
     textAlign: 'center',
   },
   errorText: {
     color: AppColors.error,
-    fontSize: 12,
+    fontSize: 14,
     textAlign: 'center',
-    lineHeight: 18,
+    lineHeight: 20,
   },
   primaryButton: {
-    minHeight: 46,
+    minHeight: 48,
     paddingHorizontal: 24,
-    borderRadius: 12,
+    borderRadius: theme.radius.control,
     backgroundColor: AppColors.brand,
   },
 
@@ -482,21 +481,21 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: 10,
-    borderRadius: 16,
+    borderRadius: theme.radius.surface,
     padding: 16,
     borderWidth: 1,
   },
   statusBannerActive: {
-    backgroundColor: '#f0fdf4',
-    borderColor: '#bbf7d0',
+    backgroundColor: theme.colors.status.active.background,
+    borderColor: theme.colors.border.default,
   },
   statusBannerPending: {
-    backgroundColor: '#fffbeb',
-    borderColor: '#fde68a',
+    backgroundColor: theme.colors.status.pending.background,
+    borderColor: theme.colors.border.default,
   },
   statusBannerOther: {
-    backgroundColor: '#f3f4f6',
-    borderColor: '#e5e7eb',
+    backgroundColor: theme.colors.status.neutral.background,
+    borderColor: theme.colors.border.default,
   },
   statusLeft: {
     flex: 1,
@@ -516,75 +515,26 @@ const styles = StyleSheet.create({
     lineHeight: 20,
   },
   statusBannerSub: {
-    fontSize: 11,
-    lineHeight: 16,
+    fontSize: 12,
+    lineHeight: 18,
   },
-  statusPill: {
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 8,
-    alignSelf: 'center',
-  },
-  statusPillActive: {
-    backgroundColor: '#dcfce7',
-  },
-  statusPillPending: {
-    backgroundColor: '#fef3c7',
-  },
-  statusPillText: {
-    fontSize: 11,
-    fontWeight: '800',
-    lineHeight: 14,
-  },
-  statusPillTextActive: {
-    color: '#166534',
-  },
-  statusPillTextPending: {
-    color: '#854d0e',
-  },
-
   /* Invoice */
   invoiceCard: {
     gap: 14,
-    borderWidth: 1.5,
-    borderColor: '#bbf7d0',
-    shadowColor: AppColors.brand,
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.05,
-    shadowRadius: 8,
-    elevation: 2,
+  },
+  invoiceDetails: {
+    gap: 8,
   },
   invoiceHeading: {
     color: AppColors.brand,
-    fontSize: 15,
-    fontWeight: '800',
+    fontSize: 16,
+    fontWeight: '600',
     lineHeight: 20,
   },
   invoiceDate: {
     color: AppColors.textMuted,
     fontSize: 12,
     fontWeight: '600',
-  },
-  invoiceCol: {
-    flexShrink: 1,
-    gap: 2,
-  },
-  invoiceNumLabel: {
-    color: AppColors.textSubtle,
-    fontSize: 11,
-    lineHeight: 15,
-  },
-  invoiceNum: {
-    color: AppColors.brand,
-    fontSize: 14,
-    fontWeight: '800',
-    lineHeight: 20,
-  },
-  invoiceTotal: {
-    color: AppColors.brand,
-    fontSize: 16,
-    fontWeight: '900',
-    lineHeight: 22,
   },
   invoiceActionsRow: {
     flexDirection: 'row',
@@ -598,64 +548,59 @@ const styles = StyleSheet.create({
   },
   invoiceActionBtn: {
     flex: 1,
-    minHeight: 46,
-    borderRadius: 12,
+    minHeight: 48,
+    borderRadius: theme.radius.control,
     backgroundColor: AppColors.brand,
   },
   invoiceBtnText: {
-    color: '#ffffff',
-    fontSize: 13,
-    fontWeight: '700',
+    color: theme.colors.surface.default,
+    fontSize: 16,
+    fontWeight: '500',
   },
   invoiceShareBtn: {
     flex: 1,
-    minHeight: 46,
-    borderRadius: 12,
+    minHeight: 48,
+    borderRadius: theme.radius.control,
     borderColor: AppColors.border,
   },
   invoiceShareBtnText: {
     color: AppColors.brand,
-    fontSize: 13,
-    fontWeight: '700',
+    fontSize: 16,
+    fontWeight: '500',
   },
   invoiceLoadingCard: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 10,
-    borderRadius: 16,
+    borderRadius: theme.radius.surface,
   },
 
   /* Pending action */
   pendingActionCard: {
     gap: 8,
-    borderRadius: 16,
-    padding: 16,
-    backgroundColor: '#fffbeb',
-    borderWidth: 1,
-    borderColor: '#fde68a',
   },
   pendingActionTitle: {
-    color: '#854d0e',
+    color: theme.colors.status.pending.text,
     fontSize: 14,
     fontWeight: '800',
     lineHeight: 20,
   },
   pendingActionSub: {
-    color: '#a16207',
-    fontSize: 12,
-    lineHeight: 18,
+    color: theme.colors.status.pending.text,
+    fontSize: 14,
+    lineHeight: 20,
   },
   primaryActionButton: {
     minHeight: 48,
     marginTop: 6,
-    borderRadius: 12,
-    backgroundColor: '#854d0e',
+    borderRadius: theme.radius.control,
+    backgroundColor: theme.colors.primary.main,
   },
   primaryActionText: {
-    color: '#ffffff',
-    fontSize: 13,
-    fontWeight: '700',
+    color: theme.colors.surface.default,
+    fontSize: 16,
+    fontWeight: '500',
   },
 
   /* Sections */
@@ -693,8 +638,8 @@ const styles = StyleSheet.create({
     flex: 1,
     textAlign: 'right',
     color: AppColors.brand,
-    fontSize: 13,
-    fontWeight: '700',
+    fontSize: 14,
+    fontWeight: '500',
     lineHeight: 18,
   },
   detailValueHighlight: {
@@ -716,7 +661,7 @@ const styles = StyleSheet.create({
   },
   priceVal: {
     color: AppColors.brand,
-    fontSize: 13,
+    fontSize: 14,
     fontWeight: '600',
     lineHeight: 18,
   },
@@ -728,14 +673,14 @@ const styles = StyleSheet.create({
   },
   totalLabel: {
     color: AppColors.brand,
-    fontSize: 13,
+    fontSize: 14,
     fontWeight: '800',
     lineHeight: 18,
   },
   totalSub: {
     color: AppColors.textSubtle,
-    fontSize: 10,
-    lineHeight: 14,
+    fontSize: 12,
+    lineHeight: 16,
   },
   totalVal: {
     color: AppColors.brand,

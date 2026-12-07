@@ -1,113 +1,133 @@
-import { Button, ButtonText, Card, Heading, HStack, Text, VStack } from '@gluestack-ui/themed';
-import { ActivityIndicator, View } from 'react-native';
+import { Text, View } from 'react-native';
 
-import { CheckIcon, DownloadIcon, ShareIcon } from '@/components/ui/icons';
-import { AppColors } from '@/constants/theme';
-import { getApiErrorMessage } from '@/lib/api';
+import { Button, Card, Skeleton } from '@/components/ui';
+import { formatCurrency, formatDate, theme } from '@/theme';
 
 import { ErrorMessage, Section } from '../components/shared';
 import type { WorkflowController } from '../useWorkflow';
-import { styles } from '../workflow.styles';
+import { useTheme } from '@/theme/ThemeProvider';
 
 export function CompleteStep({ w }: { w: WorkflowController }) {
-  const { router, currentPolicy, policyQuery, invoiceQuery, invoiceAction, handleInvoiceAction } = w;
-  const invoice = invoiceQuery.data;
+  const { tokens } = useTheme();
+  const {
+    router,
+    currentPolicy,
+    payment,
+    policyQuery,
+    invoiceQuery,
+    invoiceAction,
+    handleInvoiceAction,
+  } = w;
+  const invoice = invoiceQuery.data ?? payment?.invoice;
+  const policy = policyQuery.data ?? currentPolicy;
+  const transactionId = invoice?.gatewayPaymentId ?? invoice?.paymentNumber;
 
   return (
     <Section
-      title="5. Enrollment Complete"
-      subtitle="The policy has been verified and activated. You can download or share the official tax invoice PDF."
+      title="5. Policy complete"
+      subtitle="Payment has been verified by JB Solar and the policy is active."
     >
-      <VStack space="md">
-        <Card style={styles.successBannerCard}>
-          <VStack alignItems="center" space="xs">
-            <View style={styles.successCheckCircle}>
-              <CheckIcon size={28} color="#166534" strokeWidth={3} />
-            </View>
-            <Heading size="md" style={styles.successTitle}>Policy Activated Successfully!</Heading>
-            <Text style={styles.successSub}>
-              {policyQuery.data?.policyNumber ?? currentPolicy?.policyNumber}
-            </Text>
-            <Text style={styles.successFarmer}>
-              Coverage active for {policyQuery.data?.farmerName ?? currentPolicy?.farmerName}
-            </Text>
-          </VStack>
+      <View style={styles.content}>
+        <Card variant="subtle">
+          <View style={styles.content}>
+            <Text style={[styles.successTitle, { color: tokens.colors.success }]}>Policy active</Text>
+            <Text style={[styles.policyNumber, { color: tokens.colors.textPrimary }]}>{policy?.policyNumber}</Text>
+            <Text style={[styles.body, { color: tokens.colors.textPrimary }]}>Farmer · {policy?.farmerName}</Text>
+            {invoice ? (
+              <>
+                <Text style={[styles.body, { color: tokens.colors.textPrimary }]}>
+                  Paid {formatCurrency(invoice.totalAmount)} ·{' '}
+                  {formatDate(invoice.paidAt ?? invoice.invoiceDate)}
+                </Text>
+                {transactionId ? (
+                  <Text style={[styles.secondary, { color: tokens.colors.textSecondary }]}>Transaction ID · {transactionId}</Text>
+                ) : null}
+              </>
+            ) : null}
+          </View>
         </Card>
 
         {invoiceQuery.isPending ? (
-          <Card style={styles.resultCard}>
-            <HStack alignItems="center" space="sm" justifyContent="center">
-              <ActivityIndicator color={AppColors.brand} size="small" />
-              <Text style={styles.mutedText}>Retrieving official tax invoice…</Text>
-            </HStack>
+          <Card>
+            <View style={styles.content}>
+              <Skeleton height={20} width="65%" />
+              <Skeleton height={20} width="42%" />
+            </View>
           </Card>
         ) : null}
 
         {invoiceQuery.isError ? (
-          <VStack space="sm">
-            <ErrorMessage message={getApiErrorMessage(invoiceQuery.error)} />
-            <Button variant="outline" onPress={() => void invoiceQuery.refetch()}>
-              <ButtonText>Retry Invoice Retrieval</ButtonText>
+          <View style={styles.content}>
+            <ErrorMessage message="The invoice could not be loaded." />
+            <Button
+              variant="secondary"
+              loading={invoiceQuery.isFetching}
+              loadingText="Loading invoice…"
+              onPress={() => void invoiceQuery.refetch()}
+            >
+              Retry invoice
             </Button>
-          </VStack>
+          </View>
         ) : null}
 
         {invoice ? (
-          <Card style={styles.invoiceCard}>
-            <VStack space="md">
-              <HStack alignItems="center" justifyContent="space-between">
-                <VStack space="xs">
-                  <Text style={styles.resultKicker}>OFFICIAL TAX INVOICE</Text>
-                  <Heading size="sm" style={styles.invoiceNum}>{invoice.invoiceNumber}</Heading>
-                </VStack>
-                <Text style={styles.invoiceDate}>{invoice.invoiceDate}</Text>
-              </HStack>
-
-              <HStack alignItems="center" justifyContent="space-between">
-                <Text style={styles.priceLabel}>Paid in Full</Text>
-                <Text style={styles.invoiceAmount}>
-                  ₹{invoice.totalAmount.toLocaleString('en-IN', { maximumFractionDigits: 2 })}
-                </Text>
-              </HStack>
-
-              <View style={styles.planDivider} />
-
-              <HStack space="sm">
-                <Button
-                  isDisabled={invoiceAction !== null}
-                  onPress={() => void handleInvoiceAction(invoice, 'download')}
-                  style={styles.downloadBtn}
-                >
-                  <HStack alignItems="center" space="xs">
-                    <DownloadIcon size={16} color="#ffffff" strokeWidth={2.4} />
-                    <ButtonText style={styles.btnTextWhite}>
-                      {invoiceAction === 'download' ? 'Saving…' : 'Download'}
-                    </ButtonText>
-                  </HStack>
-                </Button>
-
-                <Button
-                  variant="outline"
-                  isDisabled={invoiceAction !== null}
-                  onPress={() => void handleInvoiceAction(invoice, 'share')}
-                  style={styles.shareBtn}
-                >
-                  <HStack alignItems="center" space="xs">
-                    <ShareIcon size={16} color={AppColors.brand} strokeWidth={2.4} />
-                    <ButtonText style={styles.btnTextDark}>
-                      {invoiceAction === 'share' ? 'Preparing…' : 'Share PDF'}
-                    </ButtonText>
-                  </HStack>
-                </Button>
-              </HStack>
-            </VStack>
+          <Card>
+            <View style={styles.content}>
+              <View style={styles.invoiceHeader}>
+                <View style={styles.invoiceCopy}>
+                  <Text style={[styles.eyebrow, { color: tokens.colors.textSecondary }]}>TAX INVOICE</Text>
+                  <Text style={[styles.invoiceNumber, { color: tokens.colors.textPrimary }]}>{invoice.invoiceNumber}</Text>
+                </View>
+                <Text style={[styles.secondary, { color: tokens.colors.textSecondary }]}>{formatDate(invoice.invoiceDate)}</Text>
+              </View>
+              <View style={styles.totalRow}>
+                <Text style={[styles.body, { color: tokens.colors.textPrimary }]}>Total paid</Text>
+                <Text style={[styles.totalAmount, { color: tokens.colors.primary }]}>{formatCurrency(invoice.totalAmount)}</Text>
+              </View>
+            </View>
           </Card>
         ) : null}
 
-        <Button onPress={() => router.replace('/dashboard')} style={styles.primaryButton}>
-          <ButtonText>Return to Dashboard</ButtonText>
-        </Button>
-      </VStack>
+        <View style={styles.content}>
+          <Button
+            disabled={!invoice || !policy || invoiceAction !== null}
+            loading={invoiceAction === 'share'}
+            loadingText="Preparing invoice…"
+            onPress={() => {
+              if (invoice) void handleInvoiceAction(invoice, 'share');
+            }}
+          >
+            Share invoice
+          </Button>
+          <Button
+            variant="secondary"
+            disabled={!policy || invoiceAction !== null}
+            onPress={() => {
+              if (!policy) return;
+              router.replace({
+                pathname: '/policy/[id]',
+                params: { id: policy.id },
+              });
+            }}
+          >
+            View policy
+          </Button>
+        </View>
+      </View>
     </Section>
   );
 }
+
+const styles = {
+  content: { gap: theme.spacing[3] },
+  successTitle: { color: theme.colors.success.default, ...theme.typography.heading },
+  policyNumber: { color: theme.colors.text.primary, ...theme.typography.label },
+  body: { color: theme.colors.text.body, ...theme.typography.body },
+  secondary: { color: theme.colors.text.secondary, ...theme.typography.secondary },
+  eyebrow: { color: theme.colors.text.secondary, ...theme.typography.caption, letterSpacing: 0.6 },
+  invoiceHeader: { flexDirection: 'row' as const, alignItems: 'flex-start' as const, justifyContent: 'space-between' as const, gap: theme.spacing[3] },
+  invoiceCopy: { flex: 1, gap: theme.spacing[1] },
+  invoiceNumber: { color: theme.colors.text.primary, ...theme.typography.label },
+  totalRow: { flexDirection: 'row' as const, alignItems: 'center' as const, justifyContent: 'space-between' as const, gap: theme.spacing[3] },
+  totalAmount: { color: theme.colors.primary.dark, ...theme.typography.heading },
+};

@@ -14,7 +14,10 @@
       "android": {
         "buildType": "apk"
       },
-      "channel": "preview"
+      "channel": "preview",
+      "env": {
+        "EXPO_PUBLIC_PHONEPE_ENV": "SANDBOX"
+      }
     },
     "production": {
       "autoIncrement": true,
@@ -22,7 +25,10 @@
       "android": {
         "buildType": "apk"
       },
-      "channel": "production"
+      "channel": "production",
+      "env": {
+        "EXPO_PUBLIC_PHONEPE_ENV": "PRODUCTION"
+      }
     }
   },
   "submit": {

@@ -2,6 +2,10 @@ import React from 'react';
 import type { ColorValue } from 'react-native';
 import Svg, { Circle, Line, Path, Polyline, Rect } from 'react-native-svg';
 
+import { theme } from '@/theme';
+
+const DEFAULT_ICON_COLOR = theme.colors.text.primary;
+
 export interface IconProps {
   size?: number;
   color?: string | ColorValue;
@@ -9,7 +13,7 @@ export interface IconProps {
 }
 
 
-export function HomeIcon({ size = 22, color = 'currentColor', strokeWidth = 2 }: IconProps) {
+export function HomeIcon({ size = 22, color = DEFAULT_ICON_COLOR, strokeWidth = 1.8 }: IconProps) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
       <Path
@@ -23,7 +27,7 @@ export function HomeIcon({ size = 22, color = 'currentColor', strokeWidth = 2 }:
   );
 }
 
-export function PolicyIcon({ size = 22, color = 'currentColor', strokeWidth = 2 }: IconProps) {
+export function PolicyIcon({ size = 22, color = DEFAULT_ICON_COLOR, strokeWidth = 1.8 }: IconProps) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
       <Path
@@ -74,7 +78,7 @@ export function PolicyIcon({ size = 22, color = 'currentColor', strokeWidth = 2 
   );
 }
 
-export function UserIcon({ size = 22, color = 'currentColor', strokeWidth = 2 }: IconProps) {
+export function UserIcon({ size = 22, color = DEFAULT_ICON_COLOR, strokeWidth = 1.8 }: IconProps) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
       <Path
@@ -97,7 +101,28 @@ export function UserIcon({ size = 22, color = 'currentColor', strokeWidth = 2 }:
   );
 }
 
-export function SunIcon({ size = 22, color = 'currentColor', strokeWidth = 2 }: IconProps) {
+export function FarmersIcon({ size = 22, color = DEFAULT_ICON_COLOR, strokeWidth = 1.8 }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Circle
+        cx="9"
+        cy="8"
+        r="3.5"
+        stroke={color}
+        strokeWidth={strokeWidth}
+      />
+      <Path
+        d="M2.5 21v-1.5a6.5 6.5 0 0 1 13 0V21M16 5.2a3.5 3.5 0 0 1 0 6.6M17 15a5 5 0 0 1 4.5 5v1"
+        stroke={color}
+        strokeWidth={strokeWidth}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Svg>
+  );
+}
+
+export function SunIcon({ size = 22, color = DEFAULT_ICON_COLOR, strokeWidth = 1.8 }: IconProps) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
       <Circle
@@ -121,7 +146,7 @@ export function SunIcon({ size = 22, color = 'currentColor', strokeWidth = 2 }: 
   );
 }
 
-export function ZapIcon({ size = 22, color = 'currentColor', strokeWidth = 2 }: IconProps) {
+export function ZapIcon({ size = 22, color = DEFAULT_ICON_COLOR, strokeWidth = 1.8 }: IconProps) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
       <Polyline
@@ -135,7 +160,7 @@ export function ZapIcon({ size = 22, color = 'currentColor', strokeWidth = 2 }: 
   );
 }
 
-export function CheckIcon({ size = 20, color = 'currentColor', strokeWidth = 2 }: IconProps) {
+export function CheckIcon({ size = 20, color = DEFAULT_ICON_COLOR, strokeWidth = 1.8 }: IconProps) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
       <Polyline
@@ -149,7 +174,7 @@ export function CheckIcon({ size = 20, color = 'currentColor', strokeWidth = 2 }
   );
 }
 
-export function CheckCircleIcon({ size = 22, color = 'currentColor', strokeWidth = 2 }: IconProps) {
+export function CheckCircleIcon({ size = 22, color = DEFAULT_ICON_COLOR, strokeWidth = 1.8 }: IconProps) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
       <Circle
@@ -172,7 +197,7 @@ export function CheckCircleIcon({ size = 22, color = 'currentColor', strokeWidth
   );
 }
 
-export function SearchIcon({ size = 20, color = 'currentColor', strokeWidth = 2 }: IconProps) {
+export function SearchIcon({ size = 20, color = DEFAULT_ICON_COLOR, strokeWidth = 1.8 }: IconProps) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
       <Circle
@@ -198,7 +223,7 @@ export function SearchIcon({ size = 20, color = 'currentColor', strokeWidth = 2 
   );
 }
 
-export function FilterIcon({ size = 20, color = 'currentColor', strokeWidth = 2 }: IconProps) {
+export function FilterIcon({ size = 20, color = DEFAULT_ICON_COLOR, strokeWidth = 1.8 }: IconProps) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
       <Path
@@ -212,7 +237,7 @@ export function FilterIcon({ size = 20, color = 'currentColor', strokeWidth = 2 
   );
 }
 
-export function CameraIcon({ size = 22, color = 'currentColor', strokeWidth = 2 }: IconProps) {
+export function CameraIcon({ size = 22, color = DEFAULT_ICON_COLOR, strokeWidth = 1.8 }: IconProps) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
       <Path
@@ -235,7 +260,7 @@ export function CameraIcon({ size = 22, color = 'currentColor', strokeWidth = 2 
   );
 }
 
-export function SignatureIcon({ size = 22, color = 'currentColor', strokeWidth = 2 }: IconProps) {
+export function SignatureIcon({ size = 22, color = DEFAULT_ICON_COLOR, strokeWidth = 1.8 }: IconProps) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
       <Path
@@ -249,7 +274,7 @@ export function SignatureIcon({ size = 22, color = 'currentColor', strokeWidth =
   );
 }
 
-export function DownloadIcon({ size = 20, color = 'currentColor', strokeWidth = 2 }: IconProps) {
+export function DownloadIcon({ size = 20, color = DEFAULT_ICON_COLOR, strokeWidth = 1.8 }: IconProps) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
       <Path
@@ -280,7 +305,7 @@ export function DownloadIcon({ size = 20, color = 'currentColor', strokeWidth = 
   );
 }
 
-export function ShareIcon({ size = 20, color = 'currentColor', strokeWidth = 2 }: IconProps) {
+export function ShareIcon({ size = 20, color = DEFAULT_ICON_COLOR, strokeWidth = 1.8 }: IconProps) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
       <Circle
@@ -334,7 +359,7 @@ export function ShareIcon({ size = 20, color = 'currentColor', strokeWidth = 2 }
   );
 }
 
-export function ArrowLeftIcon({ size = 22, color = 'currentColor', strokeWidth = 2 }: IconProps) {
+export function ArrowLeftIcon({ size = 22, color = DEFAULT_ICON_COLOR, strokeWidth = 1.8 }: IconProps) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
       <Line
@@ -358,7 +383,7 @@ export function ArrowLeftIcon({ size = 22, color = 'currentColor', strokeWidth =
   );
 }
 
-export function CloseIcon({ size = 22, color = 'currentColor', strokeWidth = 2 }: IconProps) {
+export function CloseIcon({ size = 22, color = DEFAULT_ICON_COLOR, strokeWidth = 1.8 }: IconProps) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
       <Line
@@ -385,7 +410,7 @@ export function CloseIcon({ size = 22, color = 'currentColor', strokeWidth = 2 }
   );
 }
 
-export function LogOutIcon({ size = 20, color = 'currentColor', strokeWidth = 2 }: IconProps) {
+export function LogOutIcon({ size = 20, color = DEFAULT_ICON_COLOR, strokeWidth = 1.8 }: IconProps) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
       <Path
@@ -416,7 +441,7 @@ export function LogOutIcon({ size = 20, color = 'currentColor', strokeWidth = 2 
   );
 }
 
-export function EyeIcon({ size = 20, color = 'currentColor', strokeWidth = 2 }: IconProps) {
+export function EyeIcon({ size = 20, color = DEFAULT_ICON_COLOR, strokeWidth = 1.8 }: IconProps) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
       <Path
@@ -439,7 +464,7 @@ export function EyeIcon({ size = 20, color = 'currentColor', strokeWidth = 2 }: 
   );
 }
 
-export function EyeOffIcon({ size = 20, color = 'currentColor', strokeWidth = 2 }: IconProps) {
+export function EyeOffIcon({ size = 20, color = DEFAULT_ICON_COLOR, strokeWidth = 1.8 }: IconProps) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
       <Path
@@ -463,7 +488,7 @@ export function EyeOffIcon({ size = 20, color = 'currentColor', strokeWidth = 2 
   );
 }
 
-export function PhoneIcon({ size = 20, color = 'currentColor', strokeWidth = 2 }: IconProps) {
+export function PhoneIcon({ size = 20, color = DEFAULT_ICON_COLOR, strokeWidth = 1.8 }: IconProps) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
       <Path
@@ -477,7 +502,7 @@ export function PhoneIcon({ size = 20, color = 'currentColor', strokeWidth = 2 }
   );
 }
 
-export function LockIcon({ size = 20, color = 'currentColor', strokeWidth = 2 }: IconProps) {
+export function LockIcon({ size = 20, color = DEFAULT_ICON_COLOR, strokeWidth = 1.8 }: IconProps) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
       <Rect
@@ -503,7 +528,7 @@ export function LockIcon({ size = 20, color = 'currentColor', strokeWidth = 2 }:
   );
 }
 
-export function ChevronRightIcon({ size = 20, color = 'currentColor', strokeWidth = 2 }: IconProps) {
+export function ChevronRightIcon({ size = 20, color = DEFAULT_ICON_COLOR, strokeWidth = 1.8 }: IconProps) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
       <Polyline
@@ -517,7 +542,7 @@ export function ChevronRightIcon({ size = 20, color = 'currentColor', strokeWidt
   );
 }
 
-export function PlusIcon({ size = 20, color = 'currentColor', strokeWidth = 2 }: IconProps) {
+export function PlusIcon({ size = 20, color = DEFAULT_ICON_COLOR, strokeWidth = 1.8 }: IconProps) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
       <Line
@@ -544,7 +569,7 @@ export function PlusIcon({ size = 20, color = 'currentColor', strokeWidth = 2 }:
   );
 }
 
-export function ClockIcon({ size = 20, color = 'currentColor', strokeWidth = 2 }: IconProps) {
+export function ClockIcon({ size = 20, color = DEFAULT_ICON_COLOR, strokeWidth = 1.8 }: IconProps) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
       <Circle
@@ -567,7 +592,7 @@ export function ClockIcon({ size = 20, color = 'currentColor', strokeWidth = 2 }
   );
 }
 
-export function AlertCircleIcon({ size = 20, color = 'currentColor', strokeWidth = 2 }: IconProps) {
+export function AlertCircleIcon({ size = 20, color = DEFAULT_ICON_COLOR, strokeWidth = 1.8 }: IconProps) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
       <Circle
@@ -603,7 +628,7 @@ export function AlertCircleIcon({ size = 20, color = 'currentColor', strokeWidth
   );
 }
 
-export function MapPinIcon({ size = 18, color = 'currentColor', strokeWidth = 2 }: IconProps) {
+export function MapPinIcon({ size = 18, color = DEFAULT_ICON_COLOR, strokeWidth = 1.8 }: IconProps) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
       <Path
@@ -626,7 +651,7 @@ export function MapPinIcon({ size = 18, color = 'currentColor', strokeWidth = 2 
   );
 }
 
-export function RefreshCwIcon({ size = 18, color = 'currentColor', strokeWidth = 2 }: IconProps) {
+export function RefreshCwIcon({ size = 18, color = DEFAULT_ICON_COLOR, strokeWidth = 1.8 }: IconProps) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
       <Polyline
@@ -654,7 +679,7 @@ export function RefreshCwIcon({ size = 18, color = 'currentColor', strokeWidth =
   );
 }
 
-export function ShieldCheckIcon({ size = 20, color = 'currentColor', strokeWidth = 2 }: IconProps) {
+export function ShieldCheckIcon({ size = 20, color = DEFAULT_ICON_COLOR, strokeWidth = 1.8 }: IconProps) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
       <Path

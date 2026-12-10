@@ -31,10 +31,7 @@
         {
           "backgroundColor": "#285c3b",
           "image": "./public/jb-solar-logo-transparent.png",
-          "imageWidth": 280,
-          "android": {
-            "imageWidth": 100
-          }
+          "imageWidth": 280
         }
       ],
       "expo-secure-store",
